@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dabba ops (staff app) prototype (low fidelity)</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#eee;color:#111}
+#wrap{display:flex;gap:16px;padding:16px;flex-wrap:wrap}
+#nav{width:230px;background:#fff;border:2px solid #111;padding:10px}
+#nav button{display:block;width:100%;text-align:left;margin:3px 0;padding:6px;border:1px solid #111;background:#fff;cursor:pointer;font-size:13px}
+#nav button.on{background:#111;color:#fff}
+#nav h4{margin:10px 0 4px}
+.frame{width:340px;background:#fff;border:3px solid #111;padding:12px;min-height:520px;position:relative}
+.screen{display:none}.screen.on{display:block}
+h2{font-size:18px;margin:0 0 8px}
+.card{border:1px solid #111;padding:8px;margin:6px 0}
+.btn{display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:2px solid #111;background:#fff;font-size:14px;cursor:pointer;text-align:center}
+.btn.p{background:#111;color:#fff}
+.note{background:#fff3b0;border:1px dashed #a80;padding:6px;margin:8px 0;font-size:12px}
+.ac{font-size:11px;color:#555;margin-top:10px;border-top:1px solid #ccc;padding-top:4px}
+.banner{display:none;padding:6px;margin-bottom:8px;font-weight:bold;border:2px solid #111}
+body.offline .banner.off{display:block;background:#ffd9d9}
+body.empty .emptyhide{display:none}
+.tag{display:inline-block;border:1px solid #111;padding:0 5px;font-size:11px;margin-left:4px}
+.bad{background:#ffd9d9}.ok{background:#d9ffd9}.warn{background:#fff3b0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #111;padding:4px;text-align:left}
+</style></head><body>
+<div id="wrap"><div id="nav"><b>Dabba ops (staff app)</b><div style="font-size:11px">Low-fidelity prototype for UX testing. Sample data only.</div>
+<h4>Screens</h4><button data-s="o1" onclick="show('o1')">Alerts inbox</button><button data-s="o2" onclick="show('o2')">Live board</button><button data-s="o3" onclick="show('o3')">Alert detail and one-tap actions</button><button data-s="o4" onclick="show('o4')">Call and log</button><button data-s="o5" onclick="show('o5')">Reassign (fallback)</button><button data-s="o6" onclick="show('o6')">Acknowledged</button><button data-s="o7" onclick="show('o7')">Incident</button>
+<h4>State</h4><button onclick="toggle('offline')">Toggle offline / error state</button><button onclick="toggle('empty')">Toggle empty state</button>
+</div><div class="frame"><div class="banner off">Connection lost: alerts may be late.</div><div class="screen" id="o1"><h2>Alerts inbox</h2><div class="card bad"><b>Cook not confirmed (T2)</b> Meena Kitchen, 4 subscribers<br><small>acknowledged by nobody</small></div><div class="card warn"><b>No pickup by T5</b> Sunita Kitchen, rider Imran</div><div class="card warn"><b>Rider unsynced 18 min</b> Imran</div><div class="note">Assumption: Alert thresholds T2, T5, T6 and the unsynced limit are not decided.</div><button class="btn p" onclick="show('o3')">Open: Cook not confirmed</button><button class="btn" onclick="show('o2')">Live board</button><div class="ac">Serves: AC7.2, AC7.5, AC7.1</div></div><div class="screen" id="o2"><h2>Live board</h2><table><tr><th>State</th><th>Orders</th></tr><tr><td>Waiting</td><td>4</td></tr><tr><td>Cook ready</td><td>6</td></tr><tr><td>Picked up</td><td>10</td></tr><tr><td>Delivered</td><td>22</td></tr><tr class="bad"><td>Problem</td><td>2</td></tr></table><div class="card emptyhide">Tap a row to see its orders</div><button class="btn" onclick="show('o1')">Alerts</button><div class="ac">Serves: AC7.1</div></div><div class="screen" id="o3"><h2>Alert detail and one-tap actions</h2><div class="card bad"><b>Meena Kitchen has not confirmed tomorrow</b><br>Language: Marathi. Last message 17:00, reminder 17:30.</div><div class="card">Today conversation history: 2 messages sent, 0 replies</div><button class="btn" onclick="show('o4')">Call cook</button><button class="btn" onclick="show('o5')">Reassign her 4 subscribers</button><button class="btn" onclick="show('o6')">Acknowledge (I am on it)</button><div class="note">Assumption: Q3: what happens to a non-confirming cook's subscribers is undecided; reassign is shown as a manual option only.</div><div class="ac">Serves: AC7.3, AC7.4, AC7.5, AC7.6</div></div><div class="screen" id="o4"><h2>Call and log</h2><div class='card'>Calling +91 98xxxxxx12 ... Result: <select><option>No answer</option><option>Will confirm</option></select></div><button class="btn" onclick="show('o3')">Back</button><div class="ac">Serves: AC7.4</div></div><div class="screen" id="o5"><h2>Reassign (fallback)</h2><div class="card">Candidates: Sunita Kitchen (spare 3), Latha Kitchen (spare 2)</div><div class="card warn">Not enough spare capacity for all 4. 1 meal would get a refund.</div><button class="btn p" onclick="show('o1')">Send offers to both</button><button class="btn" onclick="show('o1')">Cancel</button><div class="ac">Serves: AC7.3, AC7.4</div></div><div class="screen" id="o6"><h2>Acknowledged</h2><div class='card ok'>You own this alert. Others see: acknowledged by Rahul.</div><button class="btn" onclick="show('o1')">Back to alerts</button><div class="ac">Serves: AC7.5</div></div><div class="screen" id="o7"><h2>Incident</h2><div class="card"><b>Late meal</b> Aarav M. Proposed fault: cook (ready 11:50, rider pickup 11:52)</div><div class="card">Override owner: <select><option>Cook</option><option>Rider</option><option>Customer</option></select> Reason: ______</div><div class="note">Assumption: Q14, Q20: compensation amount and decisive evidence are undecided.</div><button class="btn p" onclick="show('o1')">Accept</button><button class="btn" onclick="show('o1')">Flag account for abuse</button><div class="ac">Serves: AC7.3, AC7.4</div></div></div></div>
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===id));}
+function toggle(c){document.body.classList.toggle(c)}
+show('o1');
+</script></body></html>

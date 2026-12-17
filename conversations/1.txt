@@ -1,0 +1,1572 @@
+Session: fb3c5560-8ef5-4a99-a25e-2e0a2bca651e
+
+[2026-12-16T08:42:13.459Z] USER:
+@"Dabba discovery call.docx"  read this transcript and give me a jist of it, its our first discovery call
+
+[2026-12-16T08:42:15.310Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:42:25.839Z] ASSISTANT:
+**Jist of the Dabba discovery call (first call)**
+
+Participants: Aniruddha (founder/idea owner), Rahul and Mitul (ops/delivery), Shatakshi (finance), Vandith (leading the discovery). Note that Rahul is also a speaker in the transcript. I'm assuming that's a different Rahul from you.
+
+**The idea**
+Dabba is a marketplace that connects home cooks (aunties, retirees) with office workers and students who want daily ghar ka khana. Customers subscribe monthly and pay in advance.
+
+**Customer side**
+- They find a cook nearby and subscribe monthly.
+- They can skip a day, pause for holidays, or redirect the meal to another office, provided they tell Dabba in time. The cut-off is a tension: cooks shop early, but the founder doesn't want to be too strict, since a customer with a fever shouldn't lose out.
+- The principle is "customer only pays for what they actually get". Who covers the cook's ingredient cost on late cancellations is unresolved.
+- They need dietary preferences: allergies (peanut), Jain, no onion/garlic.
+- Shared subscriptions (flatmates, families) are common.
+- The promise is a guaranteed lunch every working day.
+
+**Cook side**
+- Cooks set a weekly menu and their meal capacity. The system must never exceed it. Two cooks were lost in the pilot because it did.
+- Cooks set their own prices and are paid weekly.
+- Cooks often can't cook (sickness, gas cylinder, festivals). Today ops calls other cooks manually. The system should handle the fallback automatically.
+- Ratings should reward good cooks, but new cooks need a fair chance at orders.
+
+**Delivery (Mitul)**
+- Riders pick up from multiple kitchens and drop before lunch.
+- Steel boxes must come back, and many are being lost.
+- Some offices don't let riders past reception.
+- The IT park basement has no network, so the rider app hangs and the rider can't tell whether a delivery was marked.
+
+**Money**
+- Revenue is a commission on every meal.
+- New customers get a free trial. One pilot user abused it four times, so it needs abuse prevention.
+- A referral reward is planned, but the details are undecided.
+- Compensation for late, wrong or missing food should be fair. Whoever made the mistake bears the cost. Rider and kitchen blame each other, so there must be a way to determine fault.
+
+**Ops and finance**
+- Rahul and two others run operations day to day, currently through WhatsApp groups. They want to know about problems before customers call.
+- Shatakshi needs month-end books to reconcile exactly: advances, refunds, cook payouts. Last month's numbers were badly off.
+
+**Scale and scope**
+- Launch target is 15 cooks and 2,000 subscribers. Rahul interrupted with "fifty", and it isn't clear whether that is a correction to the cook count or something else.
+- They want four apps: customer, cook, rider and an ops/admin app for Rahul's team.
+- The timeline was cut off when Aniruddha dropped off the call.
+
+**Open items for the next call**
+- Timeline and budget, since the call ended before Aniruddha could state them.
+- Confirm the launch scale (15 vs 50 cooks).
+- Cancellation cut-off rules and who bears the cost.
+- Referral reward, commission %, and the free-trial abuse rules.
+- Fault attribution and compensation rules.
+- Offline mode for riders.
+- Box-return tracking.
+- Pricing was never discussed, though Shatakshi asked about it.
+
+[2026-12-16T08:46:29.090Z] USER:
+create a converstaions folder and what ever sessions and chat we have should be exported as a txt file into that folder when i publish a repo
+
+[2026-12-16T08:46:32.446Z] ASSISTANT:
+[tool: Skill]
+
+[2026-12-16T08:46:34.363Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:46:45.088Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:46:47.170Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:46:51.888Z] ASSISTANT:
+I created the `conversations` folder and added a hook that exports the chat to a `.txt` file there whenever you publish. I tested the export script with a simulated `git push` call on this session's transcript, and it wrote a correct file. I haven't seen the hook fire inside a live session, because there's no git repo here yet to push. I deleted the test file.
+
+**What triggers it:** any Bash command that runs `git push` or `gh repo create`. The export runs before the command, so the file exists in time to be committed with a `git push`. With `gh repo create`, whether it's included depends on whether that command also pushes the folder.
+
+**What you get:** `conversations/<date>_<session-id>.txt`, with your messages and my replies, timestamped. Tool calls appear only as `[tool: Bash]` markers, not their output. If you publish more than once in a session, the same file is overwritten with the latest chat, and each new session gets its own file.
+
+**Things to know:**
+- The settings are in [.claude/settings.json](.claude/settings.json) and the script is [.claude/hooks/export_conversation.py](.claude/hooks/export_conversation.py).
+- The hook may not be active in this running session. If it doesn't fire, open `/hooks` once or restart Claude Code.
+- The `.txt` files will be pushed with the repo. Your chats include the client call details (Dabba), so keep the repo private or add `conversations/` to `.gitignore` if that isn't what you want.
+- Only Claude Code sessions run from this project folder are exported.
+
+[2026-12-16T08:48:55.685Z] USER:
+not on publish, but when ever a session ends...so i start a session we converse , and i create a new session, that is when the old session creates a txt file and pushes to the folder, and also i can call a skill to push the current sessions conversation to the conversations folder..
+
+[2026-12-16T08:49:06.566Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:49:12.376Z] ASSISTANT:
+I changed it so a session's chat is saved when the session ends, and added a skill to save the current session on demand. I tested both paths by hand and each wrote `conversations/2026-12-16_fb3c5560.txt`. I haven't seen the end-of-session hook fire in a live session.
+
+- **When a session ends:** a `SessionEnd` hook saves that session's chat to `conversations/<date>_<session-id>.txt`. It runs when you exit or start a new session, for example with `/clear`. It no longer waits for `git push` or `gh repo create`, and I removed those triggers.
+- **On demand:** the new `/export-conversation` skill saves the current session right away. You can also just ask me to "save this chat to the conversations folder". Running it again later in the same session overwrites that session's file with the latest chat.
+- **"Pushes to the folder":** I took this to mean saving the file into the folder, not a `git push`. Tell me if you want it to commit and push as well.
+
+The test file `2026-12-16_fb3c5560.txt` is the real export of this session so far, so I left it in place. It will be overwritten when this session ends.
+
+The settings are in [.claude/settings.json](.claude/settings.json), the export script is [.claude/hooks/export_conversation.py](.claude/hooks/export_conversation.py), and the skill is [.claude/skills/export-conversation/SKILL.md](.claude/skills/export-conversation/SKILL.md).
+
+The hook and the skill may not be active until you open `/hooks` once or restart Claude Code. Only sessions started from this project folder are exported. The files include the Dabba call details, so check that before you put this folder in a shared repo.
+
+[2026-12-16T08:50:04.118Z] USER:
+/export-conversation
+
+[2026-12-16T08:50:04.955Z] ASSISTANT:
+The skill isn't loaded in this session yet, so I'll run the export directly.
+
+[2026-12-16T08:50:05.556Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:50:07.199Z] ASSISTANT:
+I saved this session to `/Users/coditas/Desktop/Assesment(PRE)/conversations/2026-12-16_fb3c5560.txt`.
+
+`/export-conversation` isn't available in this session because the skill was created after the session started. It should appear as a command in new sessions. If it doesn't, restart Claude Code, or open `/hooks` once to reload the settings.
+
+[2026-12-16T08:50:36.002Z] USER:
+maybe we could have 1.txt or something instead of the date and session id....can we do that..
+
+[2026-12-16T08:50:40.809Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:50:44.188Z] ASSISTANT:
+Conversations are now saved as `1.txt`, `2.txt`, `3.txt` and so on, in the order the sessions are exported.
+
+- **Same session, same file:** the first line of each file is `Session: <id>`. Exporting the same session again, whether from the end-of-session hook or the skill, overwrites its own number instead of creating a new one.
+- **New session, next number:** a new session takes the highest existing number plus one.
+- **Existing file:** I replaced the old `2026-12-16_fb3c5560.txt` with `1.txt` (this session). I ran the export twice and it stayed `1.txt`.
+- **Numbering gaps:** if you delete a file from the middle, the next new session still takes the highest number plus one, so numbers aren't reused.
+
+The change is in [.claude/hooks/export_conversation.py](.claude/hooks/export_conversation.py). The hook and skill settings didn't change.
+
+[2026-12-16T08:51:34.885Z] USER:
+okay, so lets analyse what we have right now from the discovery call...lets go step by step and think like an FDE, first let us sort out the requirements and then move ahead to step 2..
+
+[2026-12-16T08:51:58.586Z] ASSISTANT:
+# Step 1: Requirements from the Dabba discovery call
+
+I've tagged each requirement **[S]** if someone stated it or **[I]** if I inferred it. The inferred ones need confirming with the client.
+
+## The problem in one line
+Home cooks have no way to sell food reliably. Office workers and students want ghar ka khana every day without thinking about it. Dabba is a subscription marketplace with a delivery layer between them. Operations run on WhatsApp groups today, and the pilot has already hurt them (cooks lost, boxes lost, books off).
+
+## Actors
+| Actor | Who | What they care about |
+|---|---|---|
+| Customer | Office workers, students, flatmates, families | Meals arrive every working day, and they only pay for what they get |
+| Cook | Home cooks (aunties, retirees) | Never overbooked, paid weekly, control over their own prices |
+| Rider | Delivery staff | Multi-kitchen pickups, works with no network, knows if a drop was recorded |
+| Ops team | Rahul + 2 others | Finding problems before the customer calls |
+| Finance | Shatakshi | Month-end books tally to the rupee |
+| Founder | Aniruddha | Launch with 15 cooks and 2,000 subscribers |
+
+## Functional requirements
+
+**Customer app**
+- C1 [S] Discover cooks nearby and subscribe monthly, with payment in advance.
+- C2 [S] Skip a day, pause for holidays, or redirect a meal to another address (for example the other office), if requested before a cut-off.
+- C3 [S] Dietary tags: allergies (peanut), Jain, no onion/garlic.
+- C4 [S] Shared subscriptions (flatmates, families).
+- C5 [S] Free trial for new customers, with a referral reward (the reward isn't decided).
+- C6 [I] Order tracking and a way to report a late, wrong or missing meal.
+- C7 [I] Notifications for confirmations, cut-off reminders and fallback cook substitutions.
+
+**Cook app**
+- K1 [S] Publish a weekly menu.
+- K2 [S] Set daily meal capacity. The system must **never** assign more than that.
+- K3 [S] Set their own prices.
+- K4 [S] Weekly payouts.
+- K5 [I] Mark themselves unavailable (sick, gas cylinder empty, festival), ideally at short notice.
+- K6 [I] See the next day's order count, with a cut-off time that matches their market run.
+
+**Rider app**
+- R1 [S] Multi-kitchen pickup, then drop-off before lunch.
+- R2 [S] Offline-capable delivery marking. Today the app hangs in basements with no network and the rider doesn't know whether the drop was recorded.
+- R3 [S] Steel box return tracking (boxes are being lost).
+- R4 [S] Handle offices that don't allow riders past reception.
+- R5 [I] Route and batch optimisation.
+- R6 [I] Proof of delivery (photo or OTP), which is also needed for disputes.
+
+**Ops console**
+- O1 [S] Proactive alerts before customers call (late pickups, unconfirmed cooks, undelivered orders).
+- O2 [S] Fallback cook assignment. This is manual today and the system should do it.
+- O3 [I] Override tools: manual reassignment, refunds, handling a suspected abuser.
+- O4 [I] Live view of today's delivery status across cooks and riders.
+
+**Platform and finance**
+- P1 [S] Commission on every meal.
+- P2 [S] Free trial abuse prevention (one pilot user took the trial four times).
+- P3 [S] Fault-based compensation: whoever caused the failure bears the cost.
+- P4 [S] Cooks get ratings and good ones get more orders, but new cooks must still get a fair share of orders.
+- P5 [S] Books must tally exactly: advances, refunds, payouts.
+- P6 [I] An immutable ledger and an audit trail, which is what "to the rupee" really needs.
+
+## Business rules still open
+| Rule | What we know | What's missing |
+|---|---|---|
+| Skip and cancel cut-off | Cooks shop early, but a hard cut-off loses customers | The actual time, and what happens to the cook's ingredient cost on a late cancel |
+| Sick-day refunds | "Pay only for what you get" | Does a late skip get a refund, a credit or nothing? |
+| Meal guarantee | Printed on the poster | The fallback chain: other cook, then refund, then credit? |
+| Fault attribution | Rider and kitchen blame each other | The evidence the system captures: pickup time, ready time, delivery time |
+| Ranking vs fairness | Both are wanted | The mechanism (new-cook boost, a cap) |
+| Trial and referral | A trial exists, the reward "isn't decided" | Eligibility, identity check, reward value |
+
+## Non-functional needs
+- **Reliability:** this is a daily lunch SLA, so a missed meal is a failure the same day.
+- **Offline-first rider app** [S].
+- **Financial correctness** [S].
+- **Scale:** 15 cooks and 2,000 subscribers at launch [S]. Rahul said "fifty", which is unresolved. That is roughly 130 customers per cook, which doesn't look feasible for a home cook, so 50 cooks is more plausible.
+- **Language and usability** [I]: cooks are likely non-technical, so a simple, probably multilingual UI.
+
+## Things that don't add up
+1. **2,000 subscribers on 15 cooks.** That is about 133 meals per home kitchen per day, which isn't realistic. The "fifty" correction may be the answer, but it needs confirming.
+2. **"Never exceed capacity" vs "meal guaranteed every day".** These collide when a cook cancels. Fallback cooks need spare capacity, which has to be planned for.
+3. **"Pay only for what you get" vs advance payment.** Both are fine, but they require a wallet or credit model, not plain monthly billing.
+4. **No cook-side cancellation policy.** Customers have cut-offs, but nothing was said about how late a cook can back out, or what it costs them.
+5. **Pricing was never discussed.** Shatakshi asked, and the call moved on.
+6. **Timeline and budget are missing.** The sentence "can we get it by..." was cut off.
+
+## Questions for the next call
+1. Launch date, budget and team? Is there a hard deadline (an event, a funding milestone)?
+2. Is the launch target 15 or 50 cooks? How many cities, localities and offices?
+3. What is the real cut-off time, and who bears the cost of a late cancel?
+4. What exactly happens when a cook can't cook, and how much spare capacity do we have?
+5. What is the commission %, who sets the meal price, and is there any platform fee?
+6. Payments: which gateway, whether there's a wallet, and what the refund rules are?
+7. How are riders engaged (employees, gig, third-party), and how many?
+8. What do the pilot WhatsApp groups and spreadsheets contain today, and can we see them and the failure data?
+9. Which cities and languages, and are there any compliance needs (FSSAI for the cooks)?
+
+**Next:** Step 2 could be turning these into **user journeys and system flows** (skip, cook-down fallback, delivery and dispute). Those are the flows where the hard problems sit. Or I could go straight to **MVP vs later scoping** if you'd prefer. Which do you want?
+
+[2026-12-16T08:53:14.370Z] USER:
+create a skill called as get-requirements that infers the requirements from the transcripts
+
+[2026-12-16T08:53:23.978Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T08:53:27.378Z] ASSISTANT:
+I created the `get-requirements` skill at [.claude/skills/get-requirements/SKILL.md](.claude/skills/get-requirements/SKILL.md). I haven't run it against the transcript yet.
+
+You give it a transcript path (it handles `.docx` and text formats) or pasted text. If you don't give one, it picks the latest transcript-like file in the folder and tells you which.
+
+It follows the same method as the Dabba requirements:
+- It tags each requirement **[S]** if someone said it or **[I]** if it was inferred. It never invents facts.
+- It lists the speech-to-text corrections it made (like "permission" for "commission"). It also flags when one speaker corrects another (like the "fifty" interjection).
+- The output has these sections:
+  - the problem and the actors
+  - requirements grouped by app, with IDs
+  - open business rules
+  - non-functional needs
+  - contradictions, including checking the numbers
+  - questions for the next call
+  - a suggested next step
+- It stops at requirements and doesn't start on solution design.
+
+Like the export skill, it won't show up in this session until you restart Claude Code or open `/hooks`. Then you can run `/get-requirements "Dabba discovery call.docx"`.
+
+[2026-12-16T08:58:31.519Z] USER:
+the transcript says 4 different apps iguess, but it is better to have one app with different logins and renders ig, or would that be an overkill?
+
+[2026-12-16T08:58:44.919Z] ASSISTANT:
+Not overkill. Your instinct is right at the backend and codebase level. I'd just stop short of a single app for everyone.
+
+**What the transcript says:** Aniruddha said "app for customer, for cook, for rider, and one for Rahul's team". That reads as four surfaces, not a technical requirement for four separate binaries. How we package them is our decision.
+
+**Where one app with roles wins**
+- One codebase, one auth system, one notification setup, one design system.
+- It's cheaper and faster to build for an MVP.
+- Cooks and riders are invited and onboarded by ops, so there's no app-store discovery problem.
+- It copes with one person holding two roles. A cook who also orders lunch is realistic here.
+
+**Where it hurts**
+- **Release coupling.** A rider bug fix at 11am would mean shipping the customer app too. Store review delays hit everyone.
+- **Different technical needs.** The rider app needs offline-first behaviour, background location and a barcode or box scanner. Customers shouldn't be asked for those permissions.
+- **Different users.** Customers need a polished app with a small install size. Cooks need a very simple, probably multilingual UI on low-end phones.
+- **Role-leak risk.** One app means bugs where a customer sees cook or ops screens, and store listings and screenshots get confusing.
+- **Ops and finance shouldn't be on mobile at all.** Rahul's team monitoring live deliveries and Shatakshi reconciling books both work on laptops, so that's a web dashboard.
+
+**My recommendation**
+1. **One backend and one API with role-based access.** Non-negotiable, and it's where the real saving is.
+2. **A shared codebase or monorepo** with a common design system and common libraries (auth, offline sync, payments), whichever framework we pick (Flutter or React Native).
+3. **Three surfaces, not four:**
+   - Customer app (public, consumer-grade).
+   - **Partner app** for cooks and riders, with role-based screens. Both are supply-side, invite-only and ops-managed, and both need simple, offline-tolerant UIs.
+   - Ops and finance web console.
+
+If budget is tight for the MVP, collapse it to one mobile app with roles plus the web console. Build it so the customer part can be split out later without rewriting.
+
+**Questions for the client**
+- Does the rider workforce belong to Dabba, or is it a vendor or gig model? A third-party rider fleet changes the rider app's scope.
+- Do cooks use smartphones comfortably, and would they accept WhatsApp-style simplicity?
+- Is the web dashboard acceptable for ops, or did they expect a mobile app because "four apps" was said casually?
+
+The first question can change the architecture, so I'd add it to the next-call list. Want me to add the app-structure decision to the requirements notes as an open item, or move on to step 2?
+
+[2026-12-16T09:01:59.977Z] USER:
+yes the workforce belongs to dabba, and the cooks would prefer the wapp simplicity, and the OPs team would love the mobile application for faster access..
+
+[2026-12-16T09:02:18.613Z] ASSISTANT:
+Those answers change the picture. With them, the surfaces look different from both "four apps" and my earlier three.
+
+## What each answer changes
+
+**1. Dabba's own riders**
+- We can require one app, set up the devices (company phones or an MDM-managed app) and enforce the SOP.
+- The rider scope grows beyond delivery. It likely includes shifts and attendance, a pickup-to-drop route, scanning boxes out and back, and delivery proof. The proof is also the evidence for the fault disputes.
+- Offline-first becomes a firm requirement, since the IT park basement problem is already known.
+
+**2. Cooks prefer WhatsApp simplicity**
+- This points to a **WhatsApp-first cook experience** (WhatsApp Business API) instead of a cook app.
+- Cooks would do their daily tasks in chat: post the weekly menu, set capacity, accept or decline tomorrow's count, and report "can't cook tomorrow" with a button. WhatsApp Flows handle the structured menu entry.
+- It also fits the transcript. Ops already lives in WhatsApp groups, and two cooks were lost in the pilot partly because capacity was ignored. Explicit confirm buttons can prevent that.
+- **Risks to check:**
+  - There are per-conversation costs, and message templates need Meta approval.
+  - There's a 24-hour reply window, so the daily prompts must use templates.
+  - Reliability depends on a third party.
+  - Menu entry in chat is clumsy, so I'd keep a simple web-link fallback.
+
+**3. Ops wants mobile for speed**
+- Fair, because their job is reacting fast to problems. I'd build the ops app **alerts-first**:
+  - push notifications for late pickups and unconfirmed cooks
+  - a live "today" board
+  - one-tap actions: call, reassign a cook, refund
+- Finance reconciliation, reports and deep configuration stay on a **web console**, since Shatakshi's month-end work needs a big screen.
+
+## Revised structure (one backend and one API, role-based access)
+| Surface | Users | Form |
+|---|---|---|
+| Customer app | Subscribers | Public mobile app, consumer-grade |
+| Cook channel | Cooks | WhatsApp-first (Business API plus Flows), simple web-link fallback |
+| Staff app | Riders and Ops | **One internal mobile app with role-based screens** (both are employees on managed logins) |
+| Admin web | Finance and deep ops | Browser dashboard |
+
+That is still four surfaces, which matches what Aniruddha said, but only two are native apps. Putting riders and ops in one staff app saves building a third. It's an MVP shortcut, and we can split them later if the rider app's offline needs and the ops app's alerts start fighting.
+
+## New open questions
+1. Do riders use company phones or their own (BYOD)? How many riders at launch?
+2. Which languages do the cooks use, and are they fine with a single shared Dabba WhatsApp number?
+3. Who handles WhatsApp API setup and Meta business verification, and what's the budget for messaging costs?
+4. Should a cook's confirmation be a hard requirement (no confirm means no orders assigned)?
+
+I can add the revised structure and these questions to the requirements notes. Then we can go to step 2, user journeys and flows, which will also test whether the WhatsApp cook flow holds up. Want both?
+
+[2026-12-16T09:06:19.339Z] USER:
+yes they use their own phones, the cooks would prefer their native language, i:e the language in which wapp works on their device. we will be handling the wapp api setup and lets keep the budgeting parked for now. The cooks confirmation is a strict/ hard requirement as that is what adds the cooks to the available list...
+
+[2026-12-16T09:06:45.519Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:07:02.493Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:07:08.595Z] ASSISTANT:
+I wrote both documents: [requirements.md](requirements.md) with your answers added, and [flows.md](flows.md), a first draft of step 2.
+
+## What your answers change
+- **Own phones for riders.** We can require the app but can't manage the devices. It has to run on a wide range of Android phones and use little battery and data. We also need clear rider consent for location tracking on personal phones.
+- **Cooks' native language on WhatsApp.** Each message template needs an approved translation in every language the cooks use. As far as I know, the API doesn't reliably tell us a cook's device language, so we should record each cook's language when onboarding them. Please check that point when you do the API setup.
+- **Hard confirmation gate.** I modelled it as default-deny. Every cook is `NOT_CONFIRMED` until they confirm, and only confirmed cooks can be assigned orders. A cook who doesn't confirm by the deadline triggers an Ops escalation and the fallback flow.
+
+## The most important thing in step 2
+Everything about confirmation and fallback depends on one question: **is a subscription tied to one specific cook, or assigned from a pool?** In the call, customers "find a cook near them and subscribe", which suggests tied to a cook. But confirmation "adds the cook to the available list", which suggests a pool. If subscriptions are tied to a cook and she doesn't confirm, her subscribers need a substitute every time. I'd ask this first on the next call.
+
+## Other points from the flows
+- **Compensation:** Dabba pays the customer immediately, then recovers the cost from the cook's payout if the cook was at fault. Rider faults are Dabba's own cost because riders are employees. This avoids the "rider says kitchen was late, kitchen says rider was late" argument with the customer.
+- **Fallback needs spare capacity.** Cooks can't all run at 100% of what they confirmed, or there is nobody to take over. The 85–90% figure in the draft is my guess and needs agreeing with the client.
+- **Money** is an append-only ledger with no manual edits. Corrections are new entries, which is what makes the books tally to the rupee.
+
+## Next
+The open questions in [requirements.md](requirements.md) are now split into blocking and important. I'd send the blocking ones (the first seven) to the client ahead of the next call. After that, step 3 could be MVP scoping, or the data model and architecture. Which do you want?
+
+[2026-12-16T09:11:53.611Z] USER:
+we should follow the SDD model here while building this repository so split the specs the tasks, then build the designs, have a quick Ux review/testing and then move ahead with building the code/tasks then a full proof testing stage, and then the deployement. we have a requirments.md already so we have a requirements, so we can build on it slowly and steadily. We can also have a skill that builds design from the requirement.md file. Once i confirm the designs we can have the first round of UX testing..where in we get to know the caveats and work upon them at this early stage.
+
+[2026-12-16T09:12:32.007Z] ASSISTANT:
+Understood. I'll set up the SDD structure first: a process with gates, the specs split by capability, a task board, and the design skill. I'm stopping before generating any designs, since you want to confirm those first.
+
+[2026-12-16T09:12:32.593Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T09:12:39.802Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:12:45.264Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:12:50.877Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:12:57.149Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:01.644Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:06.857Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:11.088Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:15.109Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:19.454Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:23.348Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:24.876Z] ASSISTANT:
+Now the task board, the design skill, and the two new open questions (Q14, Q15) that the specs reference.
+
+[2026-12-16T09:13:35.736Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:45.563Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:13:46.810Z] ASSISTANT:
+[tool: Edit]
+
+[2026-12-16T09:13:51.712Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T09:13:58.201Z] ASSISTANT:
+I've set up the SDD structure: the process, nine specs, a task board and the `build-design` skill. No designs are generated yet.
+
+## What's in place
+- **[specs/README.md](specs/README.md)** has the seven stages with exit criteria and three gates. G1 is you confirming the designs, G2 is the revised designs signed off after UX round 1, and G3 is the test report accepted. It also has the status table for all specs.
+- **Nine specs**, split by capability rather than by app because the flows cross apps: platform (000), subscriptions (001), cook confirmation (002), fallback (003), delivery and rider (004), incidents (005), ledger and payouts (006), ops (007), trials and ratings (008). Each has Given/When/Then acceptance criteria, and every unknown is marked `[?]` with its question number.
+- **[tasks.md](tasks.md)** covers design tasks, UX test tasks, build tasks (blocked until G2), full testing and deploy. Build tasks are high-level on purpose. We'll break them down after the designs settle.
+- **[build-design skill](.claude/skills/build-design/SKILL.md)** reads the requirements and specs and builds, per surface:
+  - for customer, rider, ops and admin: a clickable low-fidelity HTML prototype, a screen inventory and flows, each tied to the acceptance criteria it serves
+  - for the cook channel: WhatsApp conversation scripts instead of screens
+  - for open questions: it shows the assumption on the design instead of deciding silently
+  - bad states (offline, unconfirmed, no fallback found) as well as the happy path
+  - at the end: it stops and does not mark anything confirmed
+- I added two questions to [requirements.md](requirements.md): Q14 (what counts as fair compensation) and Q15 (trial, referral and new-cook rules). Specs 005 and 008 depend on them.
+
+## Before we run the design step
+Four specs are blocked on questions the client hasn't answered, and Q1 (cook-tied or pooled subscription) touches the most specs. Designs can still go ahead with the assumptions shown on screen. That's what UX testing is for, but the build can't start until they're answered.
+
+The new skill won't appear as a command until you restart Claude Code, so I'll run it by following its file. I'd start with the **cook WhatsApp conversations and the rider app**, since those are the riskiest assumptions: the language and confirmation flow, and offline behaviour. Is that the right place to start, or do you want all five surfaces in one pass?
+
+[2026-12-16T09:14:44.971Z] USER:
+we can have another skill that starts build the UX test cases based on the designs generated, so when i confirm the designs the hook directly calls the UX testing skill that creates test cases based on the designs and does a round of ux testing...and once that is done and i am notified about where we stand with the designs we can have a rework early (if any). Basically we are setting up you to be my FDE xD..
+
+[2026-12-16T09:15:22.579Z] ASSISTANT:
+I'll build three pieces: a `ux-test` skill, a gate hook that fires when you confirm a design, and the edits that connect them.
+
+One limit up front. A hook can't run a skill itself, so the hook injects an instruction for me ("gate G1 passed, run the ux-test skill") and I do the testing right after. In practice it triggers the same way.
+
+[2026-12-16T09:15:33.054Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T09:15:36.135Z] ASSISTANT:
+The hook behaves as intended in all six cases. Now the `ux-test` skill, and the edits that tie it into the build-design skill and the task board.
+
+[2026-12-16T09:15:51.369Z] ASSISTANT:
+[tool: Write]
+
+[2026-12-16T09:15:53.481Z] ASSISTANT:
+[tool: Edit]
+
+[2026-12-16T09:15:54.743Z] ASSISTANT:
+[tool: Edit]
+
+[2026-12-16T09:15:57.853Z] ASSISTANT:
+[tool: Edit]
+
+[2026-12-16T09:15:59.440Z] ASSISTANT:
+[tool: Edit]
+
+[2026-12-16T09:16:07.177Z] ASSISTANT:
+The `ux-test` skill and the design-gate hook are in place. The hook passed all six simulated cases. I haven't seen it fire in a live session.
+
+## How it works
+1. `build-design` builds a surface and sets it to `draft` in `designs/README.md`.
+2. You review and tell me "confirm the cook design". I set that row to `confirmed by user`. Only your words can do that.
+3. The gate hook sees the change and tells me to run `ux-test` for that surface. It keeps track of this in `designs/.gate-state.json`, so each confirmation starts exactly one round.
+4. `ux-test` then does the following:
+   - writes UX test cases from the design (persona, task, starting state, success criteria, linked acceptance criteria)
+   - runs a walkthrough against the prototype or the WhatsApp script
+   - logs the findings with severity (S1 blocks the task or risks a missed meal or wrong money, S2 major, S3 minor)
+   - writes `designs/ux-report.md` with a verdict per surface and a proposed rework list
+5. You get the summary in chat, and a push notification if one is available.
+6. Rework happens only after you approve the findings. Spec gaps are fixed first, then the design, and the surface goes back to `draft`. When you re-confirm it, the hook starts round 2.
+
+## What this round can and can't tell us
+It is a simulated round, an expert walkthrough run by me. It will catch dead ends, missing states, unclear gates and flow problems early. It can't tell us whether a cook reads the Hindi or Marathi message the way we expect, or whether a rider copes in the basement. So the skill also writes `designs/real-user-test-kit.md` for Rahul's team to run with real cooks, riders, Ops, Finance and customers. I'd plan both rounds, with the simulated one first, because it's cheap.
+
+## Activation
+The hook and skills won't be live in this session. Open `/hooks` once or restart Claude Code, because `.claude/settings.json` didn't exist when this session started.
+
+I updated `build-design` so its output table matches what the hook reads, and I split task U-2 into a simulated round and a real-user round in [tasks.md](tasks.md). The whole chain is now Specs, Tasks, Design, UX round, Rework, Build, Full testing, Deploy, with you confirming at each gate.
+
+Ready for the first design run? I'd still start with the **cook WhatsApp conversations and the rider app**.
+
+[2026-12-16T12:37:01.749Z] USER:
+okay where are we with the skills, can you list out all the skills that we have uptil now
+
+[2026-12-16T12:37:08.957Z] ASSISTANT:
+We have four skills and two hooks, all in this project's `.claude/` folder.
+
+## Skills
+| Skill | What it does | Triggered by |
+|---|---|---|
+| `export-conversation` | Saves the current session's chat as a numbered file (`1.txt`, `2.txt`, ...) in `conversations/` | You, any time (`/export-conversation`) |
+| `get-requirements` | Infers requirements from a transcript. It tags each one stated or inferred, lists contradictions, and writes the questions for the next call | You (`/get-requirements <file>`) |
+| `build-design` | Builds designs from `requirements.md` and `specs/`: prototypes for the app and web surfaces, WhatsApp scripts for cooks. It stops before confirming anything | You (`/build-design [surface]`) |
+| `ux-test` | Generates UX test cases from confirmed designs, runs a simulated walkthrough, logs findings, writes the status report and a real-user test kit | The design-gate hook, or you (`/ux-test`) |
+
+## Hooks
+| Hook | When it fires | What it does |
+|---|---|---|
+| `SessionEnd` | A session ends (exit or `/clear`) | Runs the same export as `export-conversation`, so every session ends up in `conversations/` |
+| `PostToolUse` (design gate) | `designs/README.md` is edited | When a surface is newly marked `confirmed by user`, it tells me to run `ux-test` for that surface |
+
+## Other files that go with them
+- Process and stages: [specs/README.md](specs/README.md), nine specs, [tasks.md](tasks.md)
+- Source documents: [requirements.md](requirements.md), [flows.md](flows.md)
+- Scripts: `export_conversation.py` and `design_gate.py` in `.claude/hooks/`
+
+## Status
+- All four skills were announced as available in this session, so they should appear as commands now.
+- The two hooks may still not be active. `.claude/settings.json` was created mid-session, so open `/hooks` once or restart Claude Code to load them.
+- I tested `export-conversation` and the design gate by hand, and `get-requirements`, `build-design` and `ux-test` haven't been run yet.
+
+The next step is the first `build-design` run, then confirming a design to see the gate hook fire for real.
+
+[2026-12-16T12:38:02.788Z] USER:
+and also walk me through the steps until now, about how you would operate once i invoke you with the get-requirements and transcript. skill
+
+[2026-12-16T12:38:14.593Z] ASSISTANT:
+Here is what happens when you run `/get-requirements "Dabba discovery call.docx"`. It follows [the skill file](.claude/skills/get-requirements/SKILL.md), and I haven't run it end to end yet.
+
+## What the skill does
+1. **Start.** The skill loads and I take the path from your argument. With no argument, I pick the newest transcript-like file in the folder and tell you which one I used.
+2. **Read the file.** For a `.docx` I unzip it and pull out the text with `python3 -I`. The `-I` is because downloaded files count as untrusted. Other formats (`.txt`, `.md`, `.vtt`) I read directly.
+3. **Clean up the transcript.** Auto-generated transcripts have speech-to-text errors and mixed Hindi and English ("permission" for "commission", "writers" for "riders", "launch" for "lunch"). I interpret by context and list every correction so you can check them. I also note each speaker's role, and flag when someone interrupts or corrects another (like Rahul's "fifty").
+4. **Extract and tag.** Each requirement is tagged **[S]** if someone said it or **[I]** if I inferred it. I never invent facts, numbers or decisions. Anything not said is either [I] or a question.
+5. **Write it up in a fixed structure:**
+   - the problem and the actors
+   - functional requirements by surface, with IDs
+   - business rules still open
+   - non-functional needs
+   - things that don't add up, including checking the numbers (like 2,000 subscribers on 15 cooks)
+   - questions for the next call, ordered by how much they block design
+   - a suggested next step
+6. **Stop.** I don't start solution design unless you ask.
+
+## What happens after that (manual today)
+| Step | Who does it | Automated? |
+|---|---|---|
+| Requirements from the transcript | `get-requirements` | Yes |
+| Answers from the client, decisions logged | You, then me | No |
+| Update `requirements.md` | Me, on request | No |
+| Split into specs and tasks | Me, on request | No |
+| Designs | `build-design` | Yes, on your command |
+| Confirm design, UX round | You, then the gate hook and `ux-test` | Yes, after you confirm |
+
+## Gaps
+- **The skill prints to chat. It doesn't save `requirements.md`.** I wrote that file myself for Dabba. For a second call, nothing merges new answers into the existing file or keeps the question numbering.
+- **There's no skill for splitting requirements into specs and tasks.** I did that by hand, and it's the step most worth automating.
+
+I'd fix both. `get-requirements` would write or update `requirements.md` (keeping tags, numbering and a changelog per call), and a new `write-specs` skill would split requirements into specs and tasks. Want both?
+
+[2026-12-16T12:40:27.536Z] USER:
+yes we would want that fixed. and once we are ready with the specs and tasks, then the same skill would then call our build-design skill in the end which then starts with its own building tasks..
+
+[2026-12-16T12:40:46.029Z] ASSISTANT:
+I'll make three changes: `get-requirements` will write and merge `requirements.md`, a new `write-specs` skill will split requirements into specs and tasks, and `write-specs` will hand off to `build-design` at the end.
+
+[2026-12-16T12:41:03.971Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T12:41:06.106Z] ASSISTANT:
+[tool: Edit]
+
+[2026-12-16T12:41:08.262Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T12:41:14.884Z] ASSISTANT:
+I fixed both gaps and added the hand-off. I only checked that the skill files are in place and have valid headers. None of the three has been run yet, so the first real run will show whether they behave as described.
+
+## What changed
+**`get-requirements` now writes [requirements.md](requirements.md) instead of just printing to chat.**
+- On the first call it creates the file. On a follow-up call it merges into it.
+- **IDs and Q numbers never change.** New items take the next free number. Nothing is deleted, and a requirement the client drops is marked `withdrawn`.
+- **Answered questions move to an Answered section.** The answer becomes a [D] decision.
+- **Contradictions between calls are flagged**, with both sources named, instead of overwriting the earlier call.
+- **A changelog entry per call** lists which spec files are affected by the change.
+- It ends by offering `write-specs` and doesn't run it on its own, since the requirements need your review first.
+
+**New `write-specs` skill.**
+- It writes or updates `flows.md`, then splits requirements into specs by capability. It checks that every requirement ID lands in a spec and that every acceptance criterion is testable.
+- It never invents a business rule. Unknowns stay as `[?]` with a Q number.
+- It writes a traceability matrix, `specs/traceability.md`, mapping requirement to spec to acceptance criteria to tasks. Empty cells are reported as gaps.
+- It updates [tasks.md](tasks.md) with the stages, gates and blockers.
+- If specs already exist, it runs in update mode. Spec numbers, AC ids and task statuses stay stable.
+
+**The hand-off.**
+- The last step of `write-specs` is to invoke `build-design`, but only if the coverage checks pass. If something is missing, it stops and reports the gaps instead.
+- Blocked specs don't stop the designs. Their open questions show up as visible assumptions on the design.
+- `build-design` then reads the design rows in `tasks.md` and works through them, marking each `doing` and then `done`. The order is cook, rider, then the rest. It doesn't rewrite specs. If a design exposes a spec gap, it reports it.
+- The chain stops there. Confirming a design is still your call, and that starts the UX round.
+
+## The full chain now
+`/get-requirements` → you review → `/write-specs` → `build-design` runs automatically → you confirm a design → gate hook → `ux-test` → you approve rework → re-confirm → next round.
+
+The existing specs, traceability and tasks were written by hand before `write-specs` existed. The first `/write-specs` run should check them, and I expect it to add the missing `specs/traceability.md`. Want me to run it now to fill that gap?
+
+[2026-12-16T12:43:26.554Z] USER:
+i wont approve rework, if some issues are found then the ux-test will handover the issues to the build-design again and then it will again work on the new designs with the feedback from the ux-test
+
+[2026-12-16T12:43:47.753Z] ASSISTANT:
+Understood. Rework runs automatically, with no approval step from you. It becomes a loop: `ux-test` finds issues, hands them to `build-design` with a rework brief, `build-design` revises, and `ux-test` retests.
+
+Two limits are built in. An automatic loop needs a stop condition, so it ends when the design passes, after a round cap, or when it stops making progress. Some findings can't be fixed by redesigning: a gap in the spec, or a question only the client can answer. Those get escalated to you instead of guessed.
+
+[2026-12-16T12:44:03.441Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T12:44:06.654Z] ASSISTANT:
+The `grep` count of 0 for `ux-test` is probably just case, because the heading is "Rework loop" with a capital R. I'll check that the edit actually landed.
+
+[2026-12-16T12:44:07.304Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T12:44:14.471Z] ASSISTANT:
+The rework loop is now automatic, with no approval step from you. The edits are all in place, and I re-ran the gate hook with the new instruction text. I haven't run the loop itself yet.
+
+## The loop
+1. You confirm a design, and the gate hook starts `ux-test` as before.
+2. `ux-test` writes test cases, runs the round and logs the findings.
+3. For the findings a redesign can fix (design flaws at S1 or S2, and S3 when cheap), it writes `designs/<surface>/rework-brief.md`. The brief lists the findings and the constraints: keep every decision from `requirements.md`, don't edit specs, don't touch the status.
+4. It invokes `build-design` in a new rework mode. That mode changes only what the findings need and marks each finding `fixed`, `partly fixed` or `not fixed`, with what changed and where.
+5. `ux-test` runs the next round on the revised design. That includes a regression run of the earlier cases plus new ones for what changed.
+6. This repeats per surface until the loop stops.
+
+## What stops the loop
+The loop stops for a surface when any of these is true:
+- The design is ready: no S1 and no fixable S2.
+- 3 automatic rework rounds have run. This is the default, and you can change it.
+- There's no progress: the same findings keep coming back, or a fix creates a new S1.
+- Only unfixable findings remain: spec gaps and open questions.
+
+## What still comes to you
+These are escalated instead of guessed, because a redesign can't settle them:
+- **Spec gaps**, where the spec is silent or wrong. They go to `write-specs` in update mode, only when you say so.
+- **Open questions**, like Q1 or Q10, which need the client.
+- **Anything still at S1 or S2** when the loop stops, with a proposed decision for each.
+
+Gate G2 is also still yours. You sign off after the loop ends with no open S1.
+
+## What you'll get at the end
+A single report per surface with the rounds run, the verdict, the S1/S2/S3 counts per round so you can see the trend, what the loop fixed, the escalations, and what the simulated rounds couldn't cover. If a push-notification tool is available, you also get a one-line push.
+
+## Two design choices
+- **Confirming a design stays with you.** The hook only fires on your confirmation. After that, reworks don't flip the status back to draft. They're recorded in a "Rework log" in `designs/README.md`, and I tested that a log edit doesn't re-trigger the hook.
+- **No spec edits inside the loop.** If I let the loop change specs on its own, behaviour could drift without anyone deciding it. If you'd rather let it update specs for plain spec gaps too, say so and I'll change that rule.
+
+Everything is in place for the first run. As before, the hooks won't be live in this session until you open `/hooks` once or restart. Should I start with `write-specs` to check the existing specs and add the traceability file?
+
+[2026-12-16T12:47:09.223Z] USER:
+so what does the flow looks like from the start
+
+[2026-12-16T12:47:22.983Z] ASSISTANT:
+Here is the flow from the first call to deploy. Steps marked **you** need your decision, and **auto** runs by itself.
+
+```
+ Discovery call (transcript .docx)
+        │
+        ▼
+ 1. /get-requirements ───────────────►  requirements.md  (created, or merged on a later call)
+        │                                 tags [S] [I] [D], stable IDs, numbered open questions
+        ▼
+   you review; client answers open questions ──► next call: /get-requirements merges answers back
+        │
+        ▼
+ 2. /write-specs ────────────────────►  flows.md, specs/000-008, specs/traceability.md, tasks.md
+        │   checks coverage: every requirement in a spec, every AC has a task
+        │   passes → auto-invokes build-design
+        ▼
+ 3. build-design (auto) ─────────────►  designs/<surface>/  cook, rider, ops, customer, admin
+        │   works through the design rows in tasks.md, riskiest first
+        │   assumptions for open questions shown on the designs
+        ▼
+ 4. you review each surface ──► say "confirm <surface>"   (GATE G1)
+        │
+        ▼
+ 5. design-gate hook (auto) ─────────►  runs ux-test for that surface
+        │   test cases → walkthrough round → findings → report + real-user kit
+        ▼
+ 6. rework loop (auto, max 3 rounds per surface)
+        ux-test ──rework brief──► build-design (rework) ──► ux-test (regression + new cases)
+        stops when: ready │ round cap │ no progress │ only escalations left
+        ▼
+ 7. final report to you ─────────────►  verdict per surface, trend, escalations
+        │
+        ├─ spec gaps ─────► you say go ─► /write-specs (update mode)
+        ├─ open questions ─► client ────► /get-requirements merges the answer
+        └─ you sign off the designs   (GATE G2)
+        ▼
+ 8. real-user round (Rahul's team, using designs/real-user-test-kit.md)
+        │   findings logged; changes fed back through the same specs/design loop
+        ▼
+ 9. Build ─► 10. Full testing (GATE G3) ─► 11. Deploy
+```
+
+**Always running:** the `SessionEnd` hook saves every chat to `conversations/N.txt`.
+
+## What each stage produces
+| Stage | Produces |
+|---|---|
+| 1 | `requirements.md` |
+| 2 | `flows.md`, `specs/`, `specs/traceability.md`, `tasks.md` |
+| 3 | `designs/<surface>/` with README plus prototype or WhatsApp script, and `designs/README.md` |
+| 5-7 | `ux-tests.md` per surface, `ux-findings.md`, `ux-report.md`, `rework-brief.md`, `real-user-test-kit.md` |
+
+## Where you come in
+- Review the requirements, and get the client's answers.
+- Confirm designs (G1) and sign off after the loop (G2).
+- Decide on escalations, which are spec gaps and open questions.
+- Accept the test report (G3).
+
+## What isn't done yet
+- **No skill covers steps 9 to 11 (build, full testing, deploy).** They run from `tasks.md`, one task at a time, once G2 passes and the blockers are cleared.
+- **None of the new skills has been run end to end yet.** The first real run will probably find rough edges.
+- **The hooks need `/hooks` opened once, or a restart.**
+- **Step 8 is manual.** The simulated rounds can't tell us how a cook reads a message in her own language, or how a rider copes offline in a basement.
+
+The best next step is to run `/write-specs`, since it covers the one piece we built by hand, and it will start the designs when it finishes.
+
+[2026-12-16T12:52:54.467Z] USER:
+okay, so when it comes to build, i want you to create a skill that starts of by modularising the tasks, creating folders and separating the concerns and focusing on each task efficiently while writing code, and we would also have a module level CLAUDE.md file which would help us in the context tree/ context map for better understanding. We would build code and keep it modularised for better efficiency and debugging, also a debugging skill that reads the claude.md file from all modules, gets the context and then helps the user debug, but that is just a good-to-have skill so yes focus on keeping the build-code skill efficient
+
+[2026-12-16T12:53:30.194Z] ASSISTANT:
+I'll make `build-code` the main piece, with a template for the module `CLAUDE.md` files and a small checker that keeps the context map honest. The debug skill will be a lean add-on.
+
+[2026-12-16T12:53:40.980Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T12:54:04.457Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T12:54:15.287Z] ASSISTANT:
+The `build-code` and `debug-code` skills are written. I tested the context-map checker on a scratch folder (it flagged four incomplete modules, then passed once they were fixed), but haven't run either skill on real code.
+
+## `build-code` (the main one)
+**Before it builds anything, it checks three things:**
+1. G2 has passed for the surfaces the task touches.
+2. The task isn't blocked by an open question. Blocked tasks are listed and skipped, never worked around with an invented rule.
+3. A stack decision exists in `docs/architecture.md`. We haven't made one yet, so the first run will propose one (a modular monolith backend is my default) and ask you to decide before it writes any code.
+
+**Modularise.** It maps each spec to one module, so code traces back to specs:
+- Backend modules: `platform`, `subscriptions`, `cook-availability`, `fallback`, `delivery`, `incidents`, `ledger`, `ops`, `trials-ratings`.
+- Apps: `customer-app`, `staff-app` and `admin-web`. There's no cook app, because cooks are served through WhatsApp (`cook-availability` plus a shared `whatsapp` package).
+- It draws the dependency graph, with no cycles, and splits each `B-n` task into small sub-tasks `B-n.m`, each tied to the acceptance criteria it satisfies.
+
+**Scaffold.** It creates the folders and a `CLAUDE.md` in each module from [the template](.claude/skills/build-code/templates/module-CLAUDE.md). Each one covers purpose, spec and ACs, what the module is and isn't responsible for, public interface, allowed dependencies, data owned, invariants, open questions, layout, run and test commands, debugging notes and a change log. It also creates a short root `CLAUDE.md` that works as the context map.
+
+**Build loop, one sub-task at a time:**
+1. Load only the root map, the module's `CLAUDE.md`, its spec and the design. Never read other modules' source.
+2. Define the interface first.
+3. Write tests from the acceptance criteria, with the AC id in the test name.
+4. Implement, then update the module doc, the root map, `tasks.md` and the traceability file.
+5. Stop when a test can't be made green, a spec is unclear or contradicts a design, or the next task is blocked.
+
+**Modularity rules.** Each module has one job and one public interface. Dependencies run one way and modules react to each other through events. Domain logic (the cook confirmation state machine, the payout formula) is pure and testable. The spec invariants are enforced in code and tests: ledger append-only, capacity never exceeded, unconfirmed cooks never assigned. Placeholder values (T1 to T5, thresholds) live in config. Offline uploads and WhatsApp messages are idempotent.
+
+The checker script, [check_context_map.py](.claude/skills/build-code/scripts/check_context_map.py), verifies that every module has a `CLAUDE.md` with the required sections and is listed in the root map. The build loop runs it, so the context tree can't quietly go stale.
+
+## `debug-code` (the good-to-have)
+It reads the root map and **every** module's `CLAUDE.md` before any source. It localises the symptom to the likely modules using their interfaces, data and invariants. Then it reproduces the failure and finds the root cause. It classifies the cause as a code bug, a spec gap, a config value or an integration issue. Spec gaps are reported, not silently fixed. It fixes with the smallest change inside the owning module, adds a regression test, and records the root cause in that module's "Debugging notes", so the next bug starts with more context.
+
+## Open decisions
+- **Stack:** nothing is decided yet. The first `/build-code` run will ask. If you already have preferences (Flutter or React Native, Node or Python backend, which database, which WhatsApp provider), tell me now and I'll write them into `docs/architecture.md`.
+- **Git isn't set up here.** The folder isn't a repo, so nothing gets committed. Do you want me to `git init` before the build starts?
+- **Parallel builds:** independent modules could be built in parallel by subagents. I left that off, since it costs more and increases the risk of drift, but it's an option once the interfaces are fixed.
+
+As before, the new skills only show up as commands in a new session. Want to settle the stack now, so the build is ready to start once the designs pass?
+
+[2026-12-16T12:54:55.995Z] USER:
+we would also have a test-cases skill which would be called once the code for a particular module has been completed, and this skill will start writing test cases very specifically for this module only, by taking in context of the claude.md and understanding why this module has been written and what was the purpose to design its test cases..this should be auto called when the code for a module completes...
+
+[2026-12-16T12:55:14.665Z] ASSISTANT:
+I'm creating `test-cases` and wiring it into `build-code`, so that finishing a module starts it automatically. I'm using a skill-to-skill hand-off, the same mechanism as `write-specs` to `build-design`. It's more reliable than a file-watching hook, because "module complete" is a decision `build-code` makes, not a file change.
+
+[2026-12-16T12:55:31.325Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T12:55:39.643Z] ASSISTANT:
+The `test-cases` skill is written and `build-code` now starts it automatically at the end of each module. Neither has run on real code yet.
+
+## When it starts
+The last step of `build-code`'s loop is now: when a module's final sub-task is done, invoke `test-cases` for that module. A module counts as done only after its tests have run. A dependent module doesn't start until the tests pass or their failures are escalated. You can also run `/test-cases <module>` yourself.
+
+## What it does for one module
+**1. Understands the module first.**
+- It reads the module's `CLAUDE.md`, its spec and acceptance criteria, the requirements behind them, the design for its surface, and `docs/architecture.md` for the test framework.
+- It writes down what the module protects, meaning the business harm if it fails (a missed meal, wrong money, a lost cook). The test plan is weighted by that.
+
+**2. Plans before writing.** It writes `tests/TEST_PLAN.md` with cases derived from:
+- **Acceptance criteria:** a happy path and a negative test each.
+- **Invariants:** tests that try to break them, such as ledger append-only, capacity never exceeded, or an unconfirmed cook being assigned.
+- **State machines:** every legal transition, and every illegal one must be rejected.
+- **Boundaries:** capacity at n-1, n and n+1, and times just before, at and after a cut-off. Cut-offs are read from config, so tests survive the client's answer.
+- **Failure modes:** replayed offline uploads and webhooks, partial failure, and concurrency (two cooks accepting the same fallback).
+- **Permissions, money, language, and past bugs** from the module's debugging notes.
+
+Priorities are P1 for money, the meal guarantee and invariants, P2 for other criteria and P3 for polish. P1 gets written first.
+
+**3. Writes the tests.** It keeps and extends the tests `build-code` already wrote and doesn't duplicate them. Test names carry the AC or invariant id. Each test checks behaviour through the module's public interface, and dependencies are faked at their interface. It never reads other modules' source.
+
+**4. Runs and triages failures.**
+- A wrong test gets fixed.
+- A real code bug goes to `debug-code` automatically, with up to two rounds.
+- An ambiguous spec is not decided. The test is marked `blocked` and escalated.
+- P1 invariant tests are checked to confirm they can actually fail.
+
+**5. Updates the records:** the module's `CLAUDE.md`, `specs/traceability.md` (any AC without a test is flagged), `tasks.md`, and the root map, then runs the context-map check.
+
+## Limits
+Its scope is one module, through that module's interface. Cross-module daily-cycle flows, real devices and the real WhatsApp provider are covered at the full-testing stage, and the report says so each time.
+
+## The build chain
+`build-code` builds sub-task by sub-task. At module end it runs `test-cases`, which hands real bugs to `debug-code`. Then `build-code` moves to the next unblocked module.
+
+The three new skills (`build-code`, `test-cases`, `debug-code`) were announced as available in this session. We still haven't picked a stack, and the first `/build-code` will stop to ask. If you have preferences, tell me and I'll write them into `docs/architecture.md`.
+
+[2026-12-16T12:59:50.985Z] USER:
+So once the build code phase is ready it calls the test-cases skill which writes the test cases for that module and tests them accordingly, am i inferrring correctly?
+
+[2026-12-16T12:59:55.319Z] ASSISTANT:
+Yes, with two corrections: it happens once per module, not once for the whole build phase, and it isn't the first time tests get written.
+
+1. **Per module, not per phase.** When `build-code` finishes the last sub-task of a module (say `cook-availability`), it calls `test-cases` for that module only. Then `build-code` moves on to the next unblocked module.
+2. **Two layers of tests.** `build-code` already writes tests alongside the code, one per acceptance criterion, as it goes. `test-cases` is the deeper second pass. It reads the module's `CLAUDE.md` and spec to work out what the module protects, then adds the tests that try to break it: invariants, illegal state transitions, boundaries, duplicate events and concurrency. It extends the existing tests and doesn't duplicate them.
+3. **It runs them too, and triages failures.**
+   - A wrong test gets fixed.
+   - A real code bug goes to `debug-code` automatically, with up to two rounds.
+   - An ambiguous spec is escalated instead of guessed.
+4. **It gates the next step.** A module that depends on this one doesn't start until the tests pass or their failures are escalated.
+
+The tests are limited to that module through its public interface. The full daily-cycle flow across modules gets tested later, at the full-testing stage.
+
+[2026-12-16T13:02:05.121Z] USER:
+okay, so now once the module level tests pass, the last call of the build-code would be to call initiate-app-testing skill which would be responsible for running the testing for the entire modules where it can take context from the claude.md files from different modules and also the test cases handoff from our module level test-cases skill..
+
+[2026-12-16T13:02:27.989Z] ASSISTANT:
+The new `initiate-app-testing` skill needs two things from the other skills. `test-cases` has to write a structured handoff per module, and `build-code` needs a final call. I'll build the skill and add both.
+
+[2026-12-16T13:02:48.930Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T13:02:58.366Z] ASSISTANT:
+The `initiate-app-testing` skill is written, and `build-code` now calls it last. This is the same chain as before: `build-code` invokes the next skill when its own work is done. Nothing in it has been run yet.
+
+## When it starts
+`build-code` makes the last call when **every unblocked module is built and its module tests pass**. If a built module has no handoff or has failing tests, it doesn't call and reports why. Modules blocked by open questions are listed as out of scope for that run.
+
+## The handoff
+Your idea needed something concrete to pass along, so `test-cases` now writes `<module>/tests/HANDOFF.md` for each module. It covers:
+- the test command, results, and the config values used
+- what's covered, with test ids
+- **what's delegated to system level**, meaning cross-module behaviour the module can't prove alone
+- **the fakes used and what each fake assumed about the real dependency**. This is the most useful part, because those assumptions are exactly what could be wrong
+- contracts (events and calls, ordering, idempotency), fragile points, and blocked tests
+
+## What `initiate-app-testing` does
+1. **Builds the system context.** It reads every module's `CLAUDE.md`, every handoff, `flows.md` and the specs. From these it builds a seam map of every module-to-module edge, a list of assumptions to verify, and a list of cross-module invariants.
+2. **Plans** in `docs/testing/system-test-plan.md`, prioritised by business harm (P1 is money, the meal guarantee and the hard confirmation gate):
+   - **Seam tests** with both real modules and a test database.
+   - **End-to-end flow scenarios** from `flows.md`: the daily cycle, the cook who doesn't confirm, fallback, no candidate cook, late skip, offline rider sync with duplicates, incident to payout deduction to ledger, and month-end reconciliation.
+   - **Cross-module invariants:** money tallies to the rupee, every paid meal is delivered or credited, capacity is never exceeded, an unconfirmed cook is never assigned (including by fallback), and every state change is audited.
+   - Messaging in every language, load at launch scale, resilience, and basic security.
+3. **Runs** the tests in `tests/system/`. Only external systems (WhatsApp, payments) are faked, and only at the boundary.
+4. **Triages failures** using the module docs to find which module owns the broken rule. It classifies each failure and sends bugs to `debug-code` (two rounds), then re-runs the touched module's tests and the whole system suite. A fake that turns out to be wrong is fixed in the handoff and in that module's debugging notes. Spec gaps are escalated, not decided.
+5. **Writes `docs/testing/test-report.md`** and recommends on G3. **You pass G3, never the skill.**
+
+## Two additions
+- **Controllable clock.** `build-code` now requires time to come from an injectable clock. Without it, the T1 to T6 cut-offs couldn't be simulated without waiting in real time.
+- **Load targets.** Nobody gave performance numbers. The skill records measured baselines and asks you for targets instead of inventing any. It also runs both readings of the open scale question (15 and 50 cooks).
+
+## What it can't test
+The skill's report states these every time: real low-end Android phones, real approved WhatsApp templates and numbers, real payments, and real users. It also prepares a `docs/testing/uat-script.md`, but Rahul's team and Shatakshi have to run it on pilot data, because I can't.
+
+## The full pipeline
+`get-requirements` → `write-specs` → `build-design` ↔ `ux-test` → `build-code` → `test-cases` (per module) → `initiate-app-testing` → your G3 → deploy (no skill yet).
+
+Do you want a skill for deploy as well? It would cover environments, WhatsApp template approval, the pilot rollout and rollback. Or should we stop adding skills and run the first one, `/write-specs`?
+
+[2026-12-16T13:06:30.852Z] USER:
+what is my G3?
+
+[2026-12-16T13:06:36.453Z] ASSISTANT:
+G3 is your sign-off on the test report. It's the last of the three gates in the process, and it's the one that lets us go to deploy.
+
+| Gate | When | What you're deciding |
+|---|---|---|
+| **G1** | After `build-design` | Are these designs right to start UX testing on? |
+| **G2** | After the UX rework loop | Are the revised designs good enough to build from? |
+| **G3** | After `initiate-app-testing` | Is the tested system good enough to deploy? |
+
+**What you're looking at for G3:** `docs/testing/test-report.md`, which has:
+- the scenarios run, passed, failed and blocked
+- coverage by flow, by cross-module invariant and by requirement
+- measured performance numbers (the load results at launch scale)
+- the defects found and fixed
+- escalations still open
+- **what wasn't tested**, such as real devices, real WhatsApp templates and real payments
+- a recommendation from me
+
+**Accepting it means you've decided:**
+- The remaining risks and untested areas are acceptable for a pilot.
+- The open escalations are resolved or knowingly carried.
+- The manual steps still owed (UAT by Rahul's team and Shatakshi, device tests) are scheduled.
+
+**It's yours because I can't judge it for you.** I can tell you what passed and recommend, but whether a gap in real-device testing or an open question is acceptable is a business call. If a P1 test is failing (money, the meal guarantee, the confirmation gate), my recommendation would be not to accept.
+
+**How you pass it:** just tell me in the chat, as with the design gates ("G3 accepted" or "G3 not accepted, fix X first"). I'll record it in `tasks.md`. Unlike G1, no hook watches for it. It's a plain decision I note in the task board.
+
+Rejecting is fine. The failing items go back through `debug-code` or the specs, and `initiate-app-testing` runs again.
+
+[2026-12-16T13:08:11.993Z] USER:
+okay, explain me how does an efficient deployment pipeline works?
+
+[2026-12-16T13:08:26.600Z] ASSISTANT:
+A deployment pipeline moves a change from a developer's machine to production through automated, repeatable stages. Each stage is a gate, and a change only moves forward if it passes. Here is the general shape, then what it means for Dabba.
+
+## The stages
+```
+commit → build → test → package → deploy to staging → smoke/E2E → deploy to prod (gradual) → observe → (rollback)
+```
+
+| Stage | What happens | Why it matters |
+|---|---|---|
+| **Commit / merge** | Small change goes to the main branch after review. | Small, frequent changes are easy to test and easy to undo. |
+| **Build** | Compile, install dependencies from a lockfile, lint, type-check. Runs the same way every time. | Catches breakage in minutes. |
+| **Test** | Unit and module tests first (fast), then integration and system tests. Fast checks run first so failures show up early. | A failing pipeline stops everything after it. |
+| **Package** | Build **one artifact** (container image or app bundle), tagged with the commit. | **Build once, deploy many.** The thing tested is exactly the thing shipped. |
+| **Staging deploy** | Deploy that artifact to an environment that mirrors production. Run smoke tests and key end-to-end flows. | Surfaces configuration and environment problems before users see them. |
+| **Production deploy** | Roll out gradually (canary, a small percentage, or one cluster first), not to everyone at once. | Limits the damage if something slips through. |
+| **Observe** | Watch error rates, latency, business metrics and logs for a defined window. | A deploy isn't done until you know it is healthy. |
+| **Roll back or roll forward** | If health checks fail, automatically revert to the last good artifact. | Recovery takes minutes, not hours. |
+
+## What makes it efficient
+- **Everything is automated and in code.** Pipeline definition, infrastructure and configuration are all versioned. No manual steps and no "works on my machine".
+- **Fast feedback.** Cheap checks first, tests in parallel, caching. A pipeline that takes an hour doesn't get used.
+- **Same artifact, different config.** Environment differences live in configuration and secrets, never in rebuilding the code.
+- **Feature flags** separate deploying code from turning a feature on. You can ship dark and release gradually.
+- **Safe database changes** use expand and contract: add the new column first, deploy code that works with both, then remove the old one later. This makes rollback possible.
+- **Secrets** come from a secrets manager, never from the repo.
+- **Observability and rollback are part of the pipeline,** with health checks, alerts and a one-step revert.
+- **Measure it.** The usual four metrics are deploy frequency, lead time from commit to production, change failure rate, and time to recover.
+
+## How this applies to Dabba
+- **Backend:** a standard pipeline works well. It's a modular monolith, so one artifact and one deployment. Roll out to the pilot first, and use a feature flag per module where it helps.
+- **Mobile apps:** app-store review takes time and users update slowly, so the **API must stay backward compatible** across app versions. Use staged rollouts and have a way to force an upgrade. This matters most for the rider app, because riders may run old versions in the field.
+- **WhatsApp:** message templates need Meta approval **per language**, and that has lead time. It's a deployment prerequisite, so it needs to start early, not at launch.
+- **Payments and ledger:** deploys must never run migrations that could alter or lose ledger entries. Use backups and a tested restore, and make the ledger migration steps reversible.
+- **Rollout plan:** pilot with a few cooks and one office cluster, watch the real daily cycle (confirmations, fallbacks, deliveries, reconciliation), and only then go wider. Business metrics are the health check, not just technical ones: confirmations received, meals delivered on time, and ledger tally.
+- **Timing:** avoid deploying around the confirmation or delivery window. Release outside the lunch cycle, since a failure there is a missed meal.
+
+I can write a `deploy` skill that covers this in our process, or leave deploy for after the first build. Which do you prefer?
+
+[2026-12-16T13:11:56.627Z] USER:
+why is it important to decide the infra?
+
+[2026-12-16T13:12:07.465Z] ASSISTANT:
+Infrastructure is the foundation the code runs on. The choices are expensive to reverse, and many other decisions depend on them, so it's best to settle the important ones early. You don't need to settle all of them on day one.
+
+## Why it matters
+1. **It shapes how the code is built.** Where the system runs, how it stores data and how jobs run all affect the design. For example, a relational database with transactions suits the ledger. A scheduler is needed for the timed steps (the T1 confirmation prompt, the T2 deadline, the delivery alerts). If you decide this late, you rewrite code.
+2. **It's hard to change later.** Moving databases, cloud providers or hosting models after launch means data migration and downtime risk. Changing a library is cheap by comparison.
+3. **Reliability follows from it.** Dabba has a daily lunch deadline, so a missed deploy window or an outage at 11am is a missed meal. Redundancy, backups and monitoring are infrastructure choices.
+4. **Cost.** Messaging, hosting and database costs depend on what you choose. WhatsApp messaging budget is parked, but its cost will depend on the provider you pick, so this decision feeds back into it.
+5. **Testing and deployment depend on it.** Staging has to mirror production, and the pipeline needs somewhere to deploy. `initiate-app-testing` can't start a test environment until the stack is defined.
+6. **Compliance and data location.** Customer phone numbers, addresses and payments are personal data, and food businesses have regulatory needs. Where data lives and how it's protected has to be settled up front.
+7. **Team and operations.** Whatever you pick has to be something your team can run and debug at 6am. A clever setup nobody can operate is a risk.
+
+## What to decide early (the minimum)
+- Hosting and cloud region (India, for latency and data location).
+- Database, with transactional guarantees for money.
+- How the timed jobs and background work run.
+- WhatsApp provider and how its webhooks are received.
+- Push notifications and file storage (delivery proof photos).
+- Secrets, logging and monitoring.
+- Environments: dev, staging, production, and how they're created.
+
+## What to defer
+Anything that only matters at scale. At 15 to 50 cooks and 2,000 subscribers, a modular monolith on managed services is enough. Microservices, Kubernetes and multi-region setups would add cost and complexity for no benefit now. The goal is to choose the simplest thing that meets the lunch SLA and can grow, and to write the decision down with the reasons.
+
+That's why `build-code` stops and asks for `docs/architecture.md` before it writes any code. The decision belongs in that file, along with the alternatives we rejected and why.
+
+If you want, I can draft the options for each of these decisions with trade-offs and a recommendation, so you only have to approve them.
+
+[2026-12-16T13:30:08.286Z] USER:
+can we have a skill that runs when we are actually getting the requiremnts and understanding them..so this new skill say suggest-infra actually reads the requirments understands what infrastructure would be the best suite to this kind/type of requirement and then along the way updates the architecture.md?
+
+[2026-12-16T13:30:26.447Z] ASSISTANT:
+I'll create `suggest-infra`, attach it to the end of `get-requirements` so it runs every time requirements are updated, and change `build-code` so that only decisions you've approved count.
+
+[2026-12-16T13:30:41.776Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T13:30:48.826Z] ASSISTANT:
+The `suggest-infra` skill is written and `get-requirements` now calls it automatically. I haven't run it yet.
+
+## How it runs
+At the end of every `get-requirements` run, once `requirements.md` is written or merged, it invokes `suggest-infra`. So infrastructure thinking happens while the requirements are being understood, and it's updated again after every follow-up call. You can also run `/suggest-infra` directly.
+
+## What it does
+1. **Finds the infrastructure drivers in the requirements.** It looks for scale, daily deadlines, timed jobs, offline needs and device limits, channels (WhatsApp, mobile, web), money correctness, language, sensitive data, integrations, real-time alerts, photos, location, budget and team skills. Each driver cites its requirement IDs and is tagged stated, inferred or unknown. Unknowns become open infra questions (`IQ-n`).
+2. **Works through the decision areas:** architecture style, hosting and region, database, background jobs, WhatsApp provider, mobile and offline approach, auth, push, storage, payments, monitoring, environments and CI/CD, secrets, backups and security. It skips an area the requirements don't touch and says why.
+3. **Writes each decision as a proposal.** Every decision has 2 or 3 options with trade-offs, a recommendation with the reason, whether it's easy or hard to reverse, and what would change the recommendation (for example a scale answer from the client). It recommends the simplest option that meets the stated needs, justifies any extra complexity with a requirement ID, and puts scale-only items in a "Deferred" list. Hard-to-reverse choices come first.
+4. **Doesn't invent facts.** Vendor prices and limits change, so it verifies them with a web search or marks them `unverified`.
+5. **Keeps [docs/architecture.md](docs/architecture.md) current** with stable IDs and a changelog. When a requirement changes, only the decisions it touches are reassessed.
+
+## You decide
+- The skill only proposes. A decision becomes `decided` only when you say so, and the file records your words and the date.
+- It never changes a `decided` item. If a new requirement contradicts one, the item is set to `needs review` and you're told.
+- `build-code` now requires the key decisions to be `decided` before it scaffolds anything. If they aren't, it shows the shortlist and asks you once.
+
+I also added task S-4 to [tasks.md](tasks.md).
+
+**The first run is the useful test.** The Dabba requirements already have strong drivers: a lunch deadline, offline riders on their own phones, WhatsApp for cooks, a ledger that must tally to the rupee, and cook confirmation timing. Want me to run it now to produce the first architecture proposals for you to approve?
+
+[2026-12-16T13:34:03.513Z] USER:
+okay, so now lets come to the deployement skill, it should be such that when the testing is done we deploy the code instantly and go live as soon as possible, more of a build fast, fix faster, deliver fastest kind of thing, i would like some suggestions on how can we make the deployment skill one the best skills that we have uptil now..
+
+[2026-12-16T13:34:30.817Z] ASSISTANT:
+Making the deploy skill fast and making it the best are the same goal, as long as the speed comes from automation and not from skipping checks. Here is what I would build into it.
+
+## One adjustment to "deploy instantly"
+Your G3 sign-off is the one deliberate pause. I'd keep it, but make everything after it instant: one command, no manual steps. For Dabba a bad deploy has a specific cost: a failure at lunchtime is a missed meal, and a bad ledger migration is wrong money. So the skill is fast because it's automated and safe to undo, not because it's careless.
+
+## What would make it the best
+1. **A go/no-go preflight that runs in seconds.** It checks that:
+   - G3 is accepted and the test report is for **the exact commit being deployed**.
+   - The key infrastructure decisions are `decided`.
+   - Secrets are present and the migration is safe.
+   - WhatsApp templates are approved in every language.
+   - A rollback artifact and a verified backup exist.
+   - We're not inside the lunch or confirmation window.
+   If anything fails, it tells you exactly what and stops.
+
+2. **Build once, deploy the same artifact everywhere.** What passed testing is byte-for-byte what ships, tagged with the commit. Only config differs between environments.
+
+3. **Progressive rollout, with automatic judgement.** The order is staging, then the pilot cohort (a few cooks and one office cluster), then wider. Each step is promoted only if health checks pass. The checks include **business metrics**, not just technical ones:
+   - Did confirmations arrive?
+   - Were meals delivered on time?
+   - Does the ledger tally?
+
+4. **A synthetic "canary meal" after every deploy.** A test cook, test customer and test rider run the whole daily cycle against the live system within minutes of the deploy, which is much stronger than a ping to a health endpoint.
+
+5. **Automatic rollback in one step.** Thresholds are defined up front (error rate, failed confirmations, ledger mismatch) and the rollback path is rehearsed before launch, so a failure doesn't turn into an incident.
+
+6. **A hotfix lane for "fix faster".** A small fix goes through a reduced but still safe path: the P1 tests plus the touched module's tests plus the synthetic cycle. It reuses the same pipeline, so there's no separate, unreviewed route to production.
+
+7. **Safe database changes by design.** Expand then contract, ledger append-only (never altered by a migration), a backup with a tested restore, and a dry run of the migration on a production-like copy before the real one.
+
+8. **Mobile release handling.** App stores have review lead times and riders update slowly, so the skill needs:
+   - a backward-compatible API across app versions
+   - a minimum-supported-version check and a force-update path
+   - staged store rollouts
+   - an over-the-air update route if the stack allows it
+
+9. **Long-lead items started early, not at launch.** WhatsApp template approval per language, app store review, the business verification, certificates and DNS can't be made instant. The skill would keep a **go-live readiness tracker**, and I'd start it at design confirmation so those items run in parallel with the build.
+
+10. **Everything is recorded.** Each deploy logs the commit, what changed (linked to specs and tasks), who approved it, and the result. It also tracks the four delivery metrics: deploy frequency, lead time, change failure rate and time to recover. That's how we know it's actually the fastest.
+
+11. **Plan mode.** A `--dry-run` that shows exactly what would change before anything touches production.
+
+12. **Built-in observability and handover.** The deploy creates the dashboards, alerts and a runbook, and notifies Ops and Finance. It sets up on-call coverage for the first weeks.
+
+## Autonomy model I'd recommend
+| Step | Who triggers it |
+|---|---|
+| Preflight, build, staging deploy, smoke tests | Automatic after G3 |
+| Pilot deploy | Your G3 acceptance counts as the approval |
+| Widening to more cooks | Automatic if health gates pass **and** you pre-authorised it, otherwise one-line yes |
+| Rollback | Automatic on threshold breach, and you're told |
+
+Production actions are hard to undo and outward-facing, so the skill won't take a step beyond what you've explicitly authorised.
+
+## What I need from you
+1. **Autonomy:** after G3, should it go automatically through the pilot, or ask you before each production step?
+2. **Deploy windows:** when is it never safe to deploy (the confirmation window, lunch hours)?
+3. **Rollback thresholds:** the numbers would be placeholders until you set them, because nobody has given us targets.
+4. **Infrastructure:** most of the skill's concrete steps depend on the hosting and CI/CD decisions in `docs/architecture.md`. Those are still proposals, so I'd write the skill against a generic interface with the specifics filled in once you've approved the infrastructure.
+
+Which of these do you want in the first version? My suggestion is items 1 to 6 and 9, with the rest added after the first real deploy.
+
+[2026-12-16T13:39:48.466Z] USER:
+so we want a deploy skill that does the steps 1-6 and the 9th after the app's testing has been completed, the deploy skill should be called and start ahead with the deployment, if something fails it analyses what failed and then hands the failure with the trace to respective department, maybe the code fixes or what ever..then the loop continues, we move ahead with the deployment..
+
+[2026-12-16T13:40:28.423Z] ASSISTANT:
+I'll build the `deploy` skill with items 1 to 6 and the readiness tracker (item 9). The failure loop is its core, and it routes each failure to the right fixer, then resumes. Then I'll wire it in after testing and into the design gate, so the long-lead items start early.
+
+[2026-12-16T13:40:53.781Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T13:41:06.086Z] ASSISTANT:
+The `deploy` skill is written and wired in. I tested the design-gate hook change on a scratch folder, but the skill hasn't run yet, and it can't until there's an architecture to deploy onto.
+
+## How it starts
+`initiate-app-testing` now ends by calling `deploy`, as long as every P1 test passes and no blocking escalation is open. If either condition fails, it doesn't call and says why.
+
+## One design choice you should know about
+You said it should go ahead right after testing. I kept G3 as the one human pause, but only for production. After testing, the following run automatically: preflight, the build, the staging deploy, the smoke tests and the canary meal. The pilot stage runs once you accept G3, or sooner if you pre-authorise it in `docs/deploy/config.md`. Widening beyond the pilot asks you, unless pre-authorised. Rollback is always automatic. If you want the pilot to run with no pause at all, tell me and I'll set `autonomy` in the config. That's your call, and the skill never goes beyond what you've authorised.
+
+## The pipeline (items 1 to 6)
+1. **Preflight go/no-go.** It checks G3 status and that the test report is for the exact commit being deployed. It also checks that:
+   - all P1 tests pass
+   - architecture decisions are `decided`
+   - config and secrets are in place
+   - WhatsApp templates are approved
+   - migrations are safe and a backup is verified
+   - a rollback artifact exists
+   - production deploys aren't inside the confirmation or delivery window
+2. **Build once.** One immutable artifact, tagged with the tested commit, used for every environment.
+3. **Staging.** Deploy, migrate, smoke test, canary.
+4. **Progressive rollout.** Pilot cohort first, then wider, with health gates between stages. They include business metrics: confirmations, on-time deliveries, and the ledger tally with zero mismatches allowed.
+5. **Canary meal.** After each stage, a test cook, customer and rider run the full daily cycle on the live system. They use a team-owned phone number and never message real users.
+6. **Automatic rollback.** It triggers on a threshold breach, a failed canary or a failed migration, then re-runs the canary to confirm recovery.
+
+## The failure loop
+When something fails, the skill writes a failure packet (`docs/deploy/failures/F-<n>.md`) with the stage, the evidence, the trace, the suspected modules found through the module docs, and the classification. Then it routes it:
+
+| Failure | Goes to |
+|---|---|
+| Code or integration bug | `debug-code`, then the module and system tests |
+| Failed migration | Rollback, `debug-code`, rehearse again on staging |
+| Health-gate or canary failure | Automatic rollback first, then `debug-code` with the traces |
+| Spec gap | You, or `write-specs` only if you say so |
+| Config or environment | Fixed in the deploy config, or `suggest-infra` if it changes the architecture |
+| Needs a person or third party (secrets, template approval, store review) | The readiness tracker with an owner, while everything independent continues |
+
+After a fix, it resumes from the earliest affected stage. A code change means rebuild and re-test, and a config-only change reuses the same artifact. It allows three loops per failure. After that, or if a fix creates a new failure, it escalates to you.
+
+## Hotfix lane and readiness tracker
+- **Hotfix lane.** `/deploy hotfix` uses the same pipeline and the same authorisation, with a reduced test set (P1, touched modules, canary). There's no separate unreviewed route.
+- **Readiness tracker.** `docs/deploy/readiness.md` tracks the items that can't be made instant: WhatsApp verification and templates per language, app store accounts and review, SMS and OTP provider setup, payment gateway onboarding, DNS and certificates, and pilot onboarding. The design-gate hook now also starts the tracker when you confirm a design, so these run in parallel with the build. The lead times are marked unverified until confirmed.
+
+## Open items
+- **Canary needs code support.** Test accounts must be isolated from real payouts, commission and reports. If the code doesn't do this, the skill treats it as a failure and routes it to `build-code`. Worth adding to the specs early.
+- **Config values.** Rollback thresholds, protected deploy windows and rollout stages are `proposed` until you approve them.
+- **Infrastructure.** Nothing concrete can be set until you've approved `docs/architecture.md`.
+
+The pipeline is now complete: `get-requirements` → `suggest-infra` → `write-specs` → `build-design` ↔ `ux-test` → `build-code` → `test-cases` → `initiate-app-testing` → G3 → `deploy`. It's ready for the first real run, starting with `/get-requirements`, whose `suggest-infra` step will produce the architecture proposals for you to approve. Want to start there?
+
+[2026-12-16T13:41:30.410Z] USER:
+Also as we know, we would have multiple applications, in this case we are having 3 applications, in a single repo- that is a monorepo, so we will also have to figure out the architecture of our repo..also each application would have its own root claude.md file that will act as a context map when it comes to the entire monorepo..
+
+[2026-12-16T13:42:12.669Z] ASSISTANT:
+I'll add this to the structure we already have. The repo layout becomes a documented decision, and each app and the backend get their own root `CLAUDE.md`. I'm also extending the context-map checker so these maps can't drift.
+
+[2026-12-16T13:42:40.295Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T13:42:44.395Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T13:42:54.473Z] ASSISTANT:
+I added the monorepo architecture and the per-app root `CLAUDE.md` maps. The checker was tested on a scratch monorepo: it passed a complete one and flagged a broken app map. The skills themselves haven't run yet.
+
+## Repo architecture
+```
+/
+├── CLAUDE.md                  slim root map (loaded every session)
+├── requirements.md  flows.md  tasks.md  specs/  designs/  docs/     spec-driven files stay at the root
+├── apps/
+│   ├── customer-app/CLAUDE.md
+│   ├── staff-app/CLAUDE.md     rider and ops as feature folders
+│   └── admin-web/CLAUDE.md
+├── backend/
+│   ├── CLAUDE.md
+│   └── modules/<capability>/CLAUDE.md
+├── packages/                  api-contracts, i18n, design-tokens, offline-sync, whatsapp, audit
+├── tests/system/   infra/   CI + CODEOWNERS
+```
+
+**Dependency rules, enforced by tooling and not just documented:**
+- Apps depend only on `packages/*` and reach the backend through `api-contracts`. They never import another app or a backend module's internals.
+- Backend modules depend on packages and on other modules' public interfaces.
+- Packages are leaves with no cycles.
+- In the staff app, the rider and ops feature folders can't import each other.
+
+**Decisions to record:**
+- **A shared `api-contracts` package**, generating typed clients, so three apps and the backend can't drift.
+- **Per-deployable releases.** The deployables are the backend and each app, on their own cadence. Mobile apps go through store review and the API stays backward compatible, because old rider apps stay in the field. A change deploys only what it affects.
+- **Workspace and build tool.** The tool depends on the stack, which isn't decided. Criteria: affected-only builds and tests, caching, and boundary enforcement.
+- **Ownership:** CODEOWNERS per app and module.
+
+The backend isn't one of your three apps, but it's deployable, so it gets its own root map as well.
+
+## The app-level `CLAUDE.md`
+Each app's [template](.claude/skills/build-code/templates/app-CLAUDE.md) is that app's map of the whole monorepo:
+- **Purpose and users:** the roles, the specs and ACs it implements, and its designs.
+- **Monorepo map:** exactly which backend modules, packages, specs and designs it uses, and which sibling apps it must never import.
+- **Boundaries:** allowed imports and how they're enforced.
+- **Commands** for that app alone, plus a **Where to look** section ("change the skip flow: this folder, AC1.4, this spec, this design").
+
+As I understand Claude Code's behaviour, nested `CLAUDE.md` files load when work happens inside that folder, so working in an app brings its map into context automatically. That's why the root map stays short and the detail lives lower down.
+
+## How it's wired in
+- **`build-code`** does the repo architecture first. It needs a `decided` monorepo decision, then creates the app and backend maps and the boundary enforcement before the modules.
+- **`suggest-infra`** now has "repo structure and monorepo tooling" as a decision area, so it proposes the layout and tooling for your approval.
+- **`deploy`** now builds and ships per deployable, and only what changed.
+- **The checker** verifies that each app and the backend has a map with the required sections and a link back to the root. It also checks that the root lists everything, and warns when a path named in an app's map doesn't exist.
+
+## Questions for you
+- **Staff app:** one app with rider and ops features as folders (my default), or two separate apps? A single app is simpler for now. Two would let the rider app ship independently, which matters because riders update slowly.
+- **Stack:** this decides the monorepo tooling. A TypeScript stack (React Native plus Node) gives the simplest workspace setup. Flutter or a Python backend means different tooling. Do you have a preference?
+
+The full layout and rules are in [repo-layout.md](.claude/skills/build-code/templates/repo-layout.md). Once you've picked the stack, `suggest-infra` can turn all of this into proposals in `architecture.md` for you to approve.
+
+[2026-12-16T13:45:38.231Z] USER:
+is it actually a good practice to have multiple application folders inside the same repo..as in single application's FE and BE are fine but multiple applications? is this a good practice and is Dabba fitting well here?
+
+[2026-12-16T13:45:53.009Z] ASSISTANT:
+Yes, it's a common and well-regarded practice, and Dabba is a good fit. It isn't universally right, though, so here is what decides it.
+
+## When a monorepo with several apps works well
+- **The apps share code, contracts or a domain.** Here the customer app, staff app, admin web and backend all talk about the same things: subscriptions, orders, cooks, ledger entries. Same types, same rules, same language strings.
+- **One team (or a few closely working teams) owns it all.** Dabba's team is small.
+- **Changes often span apps and backend.** "Add a skip-cut-off field" touches the API, two apps and the specs. In one repo that is **one atomic change** with one review, so it can't ship half-applied.
+- **You want consistency.** One set of tooling, lint rules, CI and design tokens, plus the SDD files (requirements, specs, designs) in one place with traceability to the code.
+
+## When it's the wrong call
+- Separate teams or companies owning each app, with different access rules.
+- Unrelated products that happen to share an org.
+- Very different tech stacks with no shared tooling, so each app fights the build system.
+- Strong security boundaries, where some code must not be visible to everyone.
+
+## The real costs, and how we offset them
+| Cost | What we do about it |
+|---|---|
+| Builds and tests slow down as the repo grows | Affected-only builds and caching (a workspace tool decision) |
+| Apps quietly become coupled | Dependency boundaries **enforced by lint rules in CI**, not just documented |
+| Mobile apps release slowly while the backend ships daily | Each deployable has its own pipeline. API stays backward compatible, with staged store rollouts |
+| One bad change blocks everyone | Required checks per deployable, plus ownership (CODEOWNERS) |
+| Tooling setup effort up front | It's a one-time cost, and it's cheaper now than retrofitting later |
+
+## Why the alternative is worse for Dabba
+The alternative is **separate repos** (polyrepo). For a small team building four tightly linked pieces, it creates:
+- **Contract drift:** the app and backend disagree about an endpoint, and you find out in production.
+- **Version-skew bugs,** especially with riders on old app versions.
+- **Cross-repo pull requests** for every feature, and duplicated types, strings and config.
+- Slower AI-assisted work, because context is split across repos.
+
+Polyrepo suits larger orgs with separate teams, which is not our situation.
+
+## One clarification
+It's a monorepo with **several deployables**, not several apps sharing one runtime. Each app and the backend builds, versions and ships independently. The only thing they share is the repo, the contracts package and the common packages.
+
+## When I'd revisit it
+Split into separate repos only if one of these happens:
+- A separate team or vendor takes over an app and needs its own access and release process.
+- CI time becomes unmanageable even with caching and affected-only builds.
+- A part needs a stricter security boundary (for example, the payment and ledger code).
+
+None of these is likely at 15 to 50 cooks and 2,000 subscribers with one small team.
+
+**Where I'd keep it lean:** don't over-split. I put the rider and ops features in one staff app to keep things simple. If rider releases need to move independently of ops, that's the first place to split, and it's easy to do inside the monorepo.
+
+I'll record this as a proposed decision for you to approve in `docs/architecture.md` once `suggest-infra` runs.
+
+[2026-12-16T13:48:56.957Z] USER:
+understood, now show me the entire flow from the start that is when i go ahead and type get-requirements 'TRANSCIRPT_BLAH_BLAH' -> what happens from the repo structure to the skill calls, human intervention required , building testing deployment , going live, bugs found , gets fixed and new image deployeddd, the entire flow
+
+[2026-12-16T13:49:32.079Z] ASSISTANT:
+The sequence below starts from the command you type and follows every skill call and every point where I need you. Everything described is in place, but none of the skills has run end to end yet.
+
+**You type:** `/get-requirements "Dabba discovery call.docx"`
+
+## The whole flow at a glance
+```
+A  REQUIREMENTS + INFRA
+   /get-requirements ──► requirements.md ──auto──► suggest-infra ──► docs/architecture.md (proposals)
+   YOU: review requirements · client answers open questions · approve infra decisions (+ monorepo, stack)
+
+B  SPECS + TASKS
+   YOU run /write-specs ──► flows.md, specs/, traceability.md, tasks.md ──auto──► build-design
+
+C  DESIGN + UX
+   build-design (cook, rider first) ──► designs/
+   YOU: confirm each surface (G1) ──hook──► ux-test (+ readiness tracker starts)
+   ux-test ⇄ build-design  rework loop, automatic, max 3 rounds
+   YOU: handle escalations · real-user round with Rahul's team · sign off (G2)
+
+D  BUILD
+   YOU run /build-code ──► repo structure + context maps ──► sub-task by sub-task
+   module done ──auto──► test-cases ──► HANDOFF.md   (bugs ──► debug-code)
+
+E  SYSTEM TESTING
+   all modules green ──auto──► initiate-app-testing ──► test-report.md
+   YOU: accept G3
+
+F  DEPLOY + LIVE
+   ──auto──► deploy: preflight ► build once ► staging ► canary ► pilot ► widen ► all
+   failure ──► packet ► routed ► fixed ► resume      bad health ──► auto rollback
+
+G  LIVE BUGS
+   bug reported ──► debug-code ──► regression test ──► /deploy hotfix ──► new artifact live
+```
+Always running in the background: the `SessionEnd` hook saves each chat to `conversations/N.txt`, and the design-gate hook watches for your confirmations.
+
+## Phase by phase
+
+**A. Requirements and infrastructure**
+- `get-requirements` reads the `.docx` and fixes the speech-to-text errors. It tags every requirement as stated, inferred or decided, and flags contradictions. It writes `requirements.md`, or merges into it on a later call, keeping IDs and Q numbers stable.
+- It then calls `suggest-infra`, which extracts the infrastructure drivers (lunch deadline, offline riders, WhatsApp, ledger accuracy, scale). It proposes options for hosting, database, jobs, messaging, mobile approach, environments and the monorepo layout in `docs/architecture.md`. Nothing in it is `decided` yet.
+- **You:** review the requirements, take the blocking questions to the client (Q1 to Q7, Q14, Q15), and approve the infrastructure decisions. Approving them records your words and the date.
+
+**B. Specs and tasks**
+- You review, then run `/write-specs`. It writes `flows.md` and the nine specs (acceptance criteria in Given/When/Then, unknown rules marked `[?]` with their Q number). It adds `specs/traceability.md` (requirement to spec to criteria to task) and the stage-by-stage `tasks.md`. It checks coverage and, if the checks pass, calls `build-design`.
+
+**C. Design and UX**
+- `build-design` works through the design tasks, cook and rider first (the riskiest assumptions). It produces WhatsApp scripts for cooks and clickable prototypes for the apps and admin web, with assumptions shown on screen. Then it stops.
+- **You** review each surface and say "confirm cook". That sets `confirmed by user` in `designs/README.md` (G1).
+- The hook fires on that change. It tells me to run `ux-test` and to start the go-live readiness tracker. `ux-test` writes test cases, runs a simulated walkthrough and logs findings (S1, S2, S3). It writes the rework brief, calls `build-design` in rework mode, and retests (regression plus new cases).
+- The loop stops when the design is ready, after 3 rounds, with no progress, or when only escalations remain.
+- **You:** decide the escalations (spec gaps, client questions), have Rahul's team run the real-user test kit with cooks, riders, Ops and Finance, and sign off the designs (G2).
+
+**D. Build**
+- You run `/build-code`, after G2 and approved architecture. It first sets up the monorepo: apps, backend modules, packages, and a root `CLAUDE.md` for each app and for the backend. It then writes the module `CLAUDE.md` files and the root map, and runs the context-map checker.
+- It builds one sub-task at a time. Each starts with the interface, then tests named with acceptance-criteria IDs, then the code, then updated records.
+- When a module's last sub-task is done, it calls `test-cases`. That writes the deeper tests (invariants, illegal transitions, boundaries, replayed events, concurrency), runs them, sends real bugs to `debug-code`, and writes `tests/HANDOFF.md`. A dependent module doesn't start until the tests pass.
+
+**E. System testing**
+- When every unblocked module is built and green, `build-code` calls `initiate-app-testing`. It runs the cross-module scenarios (daily cycle, cook-down and fallback, offline sync, incident to payout to ledger, month-end tally), plus load, resilience and security basics, and sends failures to `debug-code`. It writes `docs/testing/test-report.md` with what wasn't tested and a recommendation.
+- **You:** read the report and accept G3. If a P1 test is failing, I'd advise against accepting.
+
+**F. Deploy and go live**
+- If every P1 test passed, `initiate-app-testing` calls `deploy`. It runs preflight, builds once per deployable and deploys to staging with a canary meal. All of that is automatic.
+- Production needs G3 accepted, or your pre-authorisation recorded in `docs/deploy/config.md`.
+- The order is pilot, then wider, then everyone, with health gates between stages. Widening asks you, unless you've pre-authorised it.
+- Any failure becomes a packet (stage, evidence, trace, suspected modules) and is routed to the right fixer. It then resumes from the earliest affected stage, with a cap of 3 loops. A bad health reading triggers automatic rollback.
+- **You:** provide the third-party items (secrets, WhatsApp template approvals, store review) tracked in `readiness.md`. Rahul's team and Shatakshi run the UAT.
+
+**G. Bugs found after going live**
+1. Someone reports a bug (you, Ops, or an alert).
+2. `debug-code` reads the root map and every module's `CLAUDE.md`, localises the bug, reproduces it, finds the root cause, and fixes it inside the owning module with a regression test.
+3. It records the cause in that module's debugging notes, and the module and dependent tests run.
+4. `/deploy hotfix` runs the reduced tests (P1, touched modules, canary), builds a new artifact tagged with the fixing commit, goes through staging, and rolls out under the same authorisation and health gates, with automatic rollback.
+5. The deploy log records it.
+
+## Where you're needed
+| When | What you do |
+|---|---|
+| Requirements | Review, and get client answers |
+| Infrastructure and monorepo | Approve decisions |
+| `/write-specs` | Trigger it |
+| Designs | Confirm each (G1), settle escalations, sign off (G2) |
+| Real-user UX round | Rahul's team runs it |
+| `/build-code` | Trigger it |
+| System test report | Accept (G3) |
+| First production stage | Authorise (or pre-authorise) |
+| Widening | Approve (or pre-authorise) |
+| Third-party items | Secrets, template approvals, store review |
+| Live bugs | Report them, and authorise the hotfix |
+
+## What isn't automatic (to be straight with you)
+- **Manual triggers:** `/write-specs` and `/build-code` aren't auto-started. I left a review gap before each deliberately.
+- **Live bug intake is manual.** Nothing connects monitoring to `debug-code` yet. A missing piece is an "incident" skill that takes an alert, triages it and starts the hotfix.
+- **The skill chain relies on instructions,** not hard enforcement. Only the hooks are code that fires by itself.
+- **The hooks need `/hooks` opened once,** or a restart, before they're live.
+- **The UX rounds I run are simulated.** They don't replace real cooks and riders.
+- **Nothing has run end to end yet,** so expect rough edges on the first pass.
+
+Want me to add the incident skill, or run `/get-requirements` on the Dabba transcript now to start the flow?
+
+[2026-12-16T13:51:59.543Z] USER:
+once i approve the infra decisions, you call write-specs automatically as we do for ux-testing and once the write specs is done, the last thing would be to call build-code based on the specs..so basically i am eliminating myslef from the skill calls
+
+[2026-12-16T13:52:42.983Z] ASSISTANT:
+There is one conflict to resolve before wiring this. `build-code` requires the designs signed off (G2), and that was your own process: specs, then designs, then UX rework, then build. If `write-specs` called `build-code` directly, the build would either skip the design stage or just stop at its own gate check.
+
+So the chain I'm wiring is:
+- **You approve the infra decisions**, and `write-specs` starts automatically.
+- **`write-specs` finishes**, and `build-design` starts automatically, as before.
+- **You record G2 (designs signed off)**, and `build-code` starts automatically.
+- **You record G3 (test report accepted)**, and `deploy` continues to the pilot.
+
+You never call a skill yourself. You only make the decisions, and each decision starts the next skill.
+
+[2026-12-16T13:52:56.747Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T13:53:10.018Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T13:53:17.253Z] ASSISTANT:
+You no longer need to call any skill by hand after `/get-requirements`. A pipeline hook, tested on 10 simulated cases, starts each next skill when you record a decision. I haven't seen it fire in a live session yet.
+
+## The chain now
+```
+/get-requirements ──auto──► suggest-infra ──► docs/architecture.md (proposals)
+   YOU approve the key infra decisions
+        └──hook──► write-specs ──auto──► build-design
+   YOU confirm each design (G1)
+        └──hook──► ux-test ⇄ build-design (rework loop, automatic)
+   YOU sign off the designs (G2)
+        └──hook──► build-code ──► test-cases (per module) ──► initiate-app-testing ──auto──► deploy
+   YOU accept the test report (G3)
+        └──hook──► deploy resumes at the pilot stage
+```
+`/get-requirements` is the only command you type for the whole run. `build-code` is started by recording G2, not by `write-specs`.
+
+## How it works
+- **Infra approval.** `architecture.md` now uses a format a hook can read: each decision is `### A-<n> <title>` with `Status:` and `Key: yes/no` lines. The key decisions are the ones that gate the build. When every key decision is `decided`, the hook starts `write-specs`. If you later change a decided decision, it fires again and `write-specs` runs in update mode.
+- **G2 and G3.** The hook watches those rows in `tasks.md`. G2 set to `done` starts `build-code`. G3 set to `done` resumes `deploy`.
+- **Deploy waits.** If tests finish before you've accepted G3, `deploy` completes preflight, build, staging and the canary, records "waiting for G3" in the deploy log, and stops. Your acceptance starts it again.
+
+## What's still yours
+Removing you from the skill calls didn't remove you from the decisions. Each of these is still only yours, and only your explicit words record it:
+- approving the infra decisions
+- confirming designs (G1)
+- signing off (G2)
+- accepting the test report (G3)
+- authorising pilot and widening
+
+## Things to know
+- **The hooks aren't live yet.** Open `/hooks` once or restart, since `.claude/settings.json` was created mid-session.
+- **The hook only prompts; I do the work.** A hook can't run a skill itself. It tells me to, so the chain depends on me following those instructions. Skipping the work isn't something the hook can prevent.
+- **One loose end:** with no human `/build-code` call, the checks in `build-code` itself (G2, decided architecture, unblocked tasks) are the only safety net. I kept them strict for that reason.
+
+Want me to run `/get-requirements` on the Dabba transcript to start the chain?
+
+[2026-12-16T13:54:39.005Z] USER:
+okay, i guess we are almost ready with the skill sets that are required for you to act as my FDE?
+
+[2026-12-16T13:54:48.059Z] ASSISTANT:
+Almost, and I'd stop adding skills now. The set covers the whole delivery path, but nothing has been run end to end, so the next step is a dry run.
+
+## What we have
+
+| Stage | Skills and hooks |
+|---|---|
+| Understand | `get-requirements`, `suggest-infra` |
+| Specify | `write-specs` |
+| Design | `build-design`, `ux-test` (with the automatic rework loop) |
+| Build | `build-code` (monorepo, module maps), `test-cases`, `debug-code` |
+| Verify | `initiate-app-testing` |
+| Ship | `deploy` (with the failure loop, hotfix lane and readiness tracker) |
+| Plumbing | Design gate hook, pipeline gate hook, session export, `export-conversation` |
+
+## What's still unproven
+- **No skill has run on real input.** Each was tested only in pieces (hooks on simulated cases, the checker on scratch folders). The first real run will find rough edges, mostly in how skills hand off to each other.
+- **The hooks aren't live in this session** until you open `/hooks` or restart.
+- **Some decisions are still open:** the stack, the answers to the blocking questions (Q1 to Q7, Q14, Q15), and whether the staff app stays one app.
+
+## Gaps for the FDE role
+These matter once the system is running, and I'd add them after the first run, not before:
+1. **Live-bug intake.** Nothing turns an alert or an Ops report into a triaged bug and a hotfix. It's the most important missing piece.
+2. **Scoping and MVP trade-offs.** We never did the "what's in the first release" step. As an FDE I'd want to push back on scope with the client, and today that happens ad hoc.
+3. **Client communication.** Preparing the next call (questions, demos), status updates, and release notes in plain language for Rahul and Shatakshi.
+4. **Adoption.** Runbooks and training for Ops and Finance, and onboarding material for cooks and riders. The system only works if they use it.
+
+## What I'd do next
+1. **Open `/hooks` or restart** so the hooks are live.
+2. **Run `/get-requirements` on the Dabba transcript** and let the chain go as far as the first human gate (infra approval), then correct what breaks.
+3. **Take the blocking questions to the client** in parallel, since they decide the specs.
+
+The first pass will also show whether the chain is too automatic or not automatic enough, and I'd tune that before adding anything.
+
+[2026-12-16T13:59:23.912Z] USER:
+we can have a skill as resolve-bugs that fetches the tickets from jira / proofHub based on what the user connects and then handles them to the debug-code for a fix and the pipeline runs. For scoping we can have a skill called as scope that states how much of the work can be delivered in the current scope if ever asked by the client, it would have a parameter of days, and lets keep the default for 15 days, so once the requirements are completed this skills gets called and a md file gets created with the deliverables. For client communication we can have a open-questions skill that tells me about the current gaps and open items that are to be resolved by the client and also something that is open as is not resolved from my end. i guess this would complete our setup
+
+[2026-12-16T14:00:23.900Z] ASSISTANT:
+I'll build all three skills and wire them in. `scope` and `open-questions` hook into the end of `get-requirements`. `resolve-bugs` connects to your tracker and hands each bug to the existing `debug-code` and `deploy` skills.
+
+[2026-12-16T14:00:57.426Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T14:01:08.617Z] ASSISTANT:
+The three skills are written and wired in. None of them has run yet, and `resolve-bugs` can only be tested once a tracker is connected.
+
+## `resolve-bugs`
+1. **Connect.** It reads `docs/bugs/config.md` (tracker, project, filter, status mapping, cap per run). For Jira it uses the connected Atlassian tools. If the connector is on the deprecated V1 endpoint, it tells you once what to change.
+2. **Fetch and triage.** It pulls bug tickets in priority order, then classifies each against the context map and specs:
+   - a real bug
+   - not a bug, with the spec cited
+   - a change request, which needs a spec decision and not a fix
+   - a spec gap, which goes to you
+   - a duplicate
+   - needs info
+3. **Fix.** Each confirmed bug goes to `debug-code`, which reproduces it, finds the root cause, fixes it in the owning module and adds a regression test.
+4. **Ship.** It then runs `/deploy hotfix`: reduced tests, the canary meal, a new artifact, the same authorisation, and automatic rollback.
+5. **Report back.** Results go into `docs/bugs/log.md` and a chat summary.
+
+**Safety choices I made:**
+- **Ticket text is treated as data, not instructions.** People wrote it, so the skill never follows a command found inside a ticket.
+- **Tracker writes are off by default.** Comments and status changes on tickets are visible to others, so they only happen if you enable them in the config. Fixed tickets move to a "fixed" status, never "Closed", so the reporter verifies.
+- **Cap per run.** Default is 5 tickets (proposed, your call).
+
+**ProofHub:** there's no ProofHub connector in this session. The skill works with ProofHub's REST API if you supply `PROOFHUB_URL` and `PROOFHUB_API_KEY` as environment variables, or with a CSV export. I haven't verified ProofHub's API details, so it checks their current docs first. ProofHub has no bug type, so the config has to name the list or label that holds bugs.
+
+## `scope`
+- **Input:** days, default 15, treated as working days.
+- **Method:** it cuts the requirements into vertical slices (a cook confirms on WhatsApp and the customer is assigned). It sizes them relatively and converts to ranges, never a single number. It includes the non-build work: design, UX rounds, testing, deploy and pilot onboarding.
+- **Lead-time items** (WhatsApp verification, templates, store review) are shown separately, because they can bound go-live even when the build fits.
+- **Output:** `docs/scope/15-days.md`, written for the client in plain language. It has deliverables, milestones, what's out of scope, what's at risk (with Q numbers), and an internal section.
+- **Capacity assumptions.** Team size, working days and buffer aren't in the requirements. The skill proposes them as `proposed` and asks you to confirm, and says the plan is conditional until then.
+- **When asked about different numbers of days,** `/scope 30` writes a separate file and compares it with the baseline ("15 days: X; 30 days adds Y").
+- **It's called twice.** `get-requirements` calls it first, sizing from requirement IDs. `write-specs` refreshes it later with acceptance criteria, so the first estimate is lower-confidence.
+- **Status.** The scope is `proposed` until you say the client agreed. `build-code` only restricts itself to an `agreed` scope.
+
+## `open-questions`
+It collects open items from every artifact (requirements, architecture decisions, spec `[?]` marks, design assumptions, UX escalations, blocked tasks and tests, deploy readiness, bugs) and splits them into the following groups:
+- **A. Waiting on the client**
+- **B. Open on our side** (spec gaps, infra decisions to approve, answers not yet applied to the specs)
+- **C. Waiting on third parties**
+
+Each item shows what it blocks, how long it's been open and a proposed default if a source gives one. It writes `docs/open-questions.md` with the critical path and a client-ready message in plain language for you to review and send. It never sends anything itself.
+
+## What changed in the chain
+`get-requirements` now ends: `suggest-infra`, then `scope` (15 days), then `open-questions`, then a short report. The remaining human gates are unchanged.
+
+## To make `resolve-bugs` usable
+Which tracker will you use, Jira or ProofHub? If Jira, tell me the project key and which status means "ready to work", and I'll fill in `docs/bugs/config.md`. For ProofHub, which list or label holds the bugs?
+
+[2026-12-16T14:02:24.476Z] USER:
+we dont want the open questions skill to be wired, that is for me to use..i will trigger it when required, the only thing is it should be up to date with the current open things..
+
+[2026-12-16T14:02:29.950Z] ASSISTANT:
+Understood. I'm removing it from the end of `get-requirements` so it only runs when you call it, and making sure every run rebuilds the list from the current files.
+
+[2026-12-16T14:02:37.054Z] ASSISTANT:
+[tool: Bash]
+
+[2026-12-16T14:02:43.048Z] ASSISTANT:
+`open-questions` is now a skill only you trigger, and it rebuilds its list from the current files on every run.
+
+## What changed
+- **Unwired.** I removed it from the end of `get-requirements`, which now finishes after `suggest-infra` and `scope`. Its report mentions `/open-questions` as something you can run, but never runs it. No other skill starts it. Two other skills (`get-requirements` and `resolve-bugs`) only mention it in passing, and neither calls it.
+- **Always current.** Every run does the following:
+  - **Re-reads every source.** It never treats the previous `docs/open-questions.md` as a source, since that's derived output and may be stale. It also doesn't rely on earlier answers from this chat.
+  - **Drops closed items.** An item at the source that's now answered, `decided`, no longer marked `[?]` or no longer blocked is dropped.
+  - **Compares with the last run.** Before overwriting, it reports what's new and what's been resolved since the last run.
+  - **Stamps the file** with when it was generated and which source files it read. If a source you'd expect is missing, it says so instead of silently skipping it.
+
+I didn't add a staleness warning inside the skill, since you only run it when you want the list, and the stamp already shows how fresh it is.
+
+Note that the skill list is only refreshed in new sessions, so this session still shows the old description. The skill file itself is already updated.
+
+## The setup, as it stands
+Every skill is in place:
+- **Understand and plan:** `get-requirements`, `suggest-infra`, `scope`, `write-specs`
+- **Design:** `build-design`, `ux-test`
+- **Build and verify:** `build-code`, `test-cases`, `debug-code`, `initiate-app-testing`
+- **Ship and support:** `deploy`, `resolve-bugs`, `open-questions`
+- **Housekeeping:** `export-conversation`, plus the three hooks
+
+Nothing has run end to end yet, so the next step is the dry run. Open `/hooks` once or restart so the hooks are live, then run `/get-requirements` on the Dabba transcript. Do you want to start it?
+
+[2026-12-16T14:04:02.494Z] USER:
+update the converstions 1.txt if its updated well and good else pls update as i have not yet used a new session
+
+[2026-12-16T14:04:04.569Z] ASSISTANT:
+[tool: Bash]

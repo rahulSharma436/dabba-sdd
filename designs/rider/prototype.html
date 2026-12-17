@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dabba rider (staff app) prototype (low fidelity)</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#eee;color:#111}
+#wrap{display:flex;gap:16px;padding:16px;flex-wrap:wrap}
+#nav{width:230px;background:#fff;border:2px solid #111;padding:10px}
+#nav button{display:block;width:100%;text-align:left;margin:3px 0;padding:6px;border:1px solid #111;background:#fff;cursor:pointer;font-size:13px}
+#nav button.on{background:#111;color:#fff}
+#nav h4{margin:10px 0 4px}
+.frame{width:340px;background:#fff;border:3px solid #111;padding:12px;min-height:520px;position:relative}
+.screen{display:none}.screen.on{display:block}
+h2{font-size:18px;margin:0 0 8px}
+.card{border:1px solid #111;padding:8px;margin:6px 0}
+.btn{display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:2px solid #111;background:#fff;font-size:14px;cursor:pointer;text-align:center}
+.btn.p{background:#111;color:#fff}
+.note{background:#fff3b0;border:1px dashed #a80;padding:6px;margin:8px 0;font-size:12px}
+.ac{font-size:11px;color:#555;margin-top:10px;border-top:1px solid #ccc;padding-top:4px}
+.banner{display:none;padding:6px;margin-bottom:8px;font-weight:bold;border:2px solid #111}
+body.offline .banner.off{display:block;background:#ffd9d9}
+body.empty .emptyhide{display:none}
+.tag{display:inline-block;border:1px solid #111;padding:0 5px;font-size:11px;margin-left:4px}
+.bad{background:#ffd9d9}.ok{background:#d9ffd9}.warn{background:#fff3b0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #111;padding:4px;text-align:left}
+</style></head><body>
+<div id="wrap"><div id="nav"><b>Dabba rider (staff app)</b><div style="font-size:11px">Low-fidelity prototype for UX testing. Sample data only.</div>
+<h4>Screens</h4><button data-s="r1" onclick="show('r1')">Shift and manifest</button><button data-s="r2" onclick="show('r2')">Pickup and box scan</button><button data-s="r3" onclick="show('r3')">Drop with proof</button><button data-s="r4" onclick="show('r4')">Saved, not yet synced (offline)</button><button data-s="r5" onclick="show('r5')">Box returns</button><button data-s="r6" onclick="show('r6')">Reception handover</button><button data-s="r7" onclick="show('r7')">Sync status</button>
+<h4>State</h4><button onclick="toggle('offline')">Toggle offline / error state</button><button onclick="toggle('empty')">Toggle empty state</button>
+</div><div class="frame"><div class="banner off">Offline: actions are saved on this phone, not yet synced.</div><div class="screen" id="r1"><h2>Shift and manifest</h2><div class="card">Shift: <b>started 10:05</b> <span class="tag">location on (consented)</span></div><div class="note">Assumption: Q10: location consent wording and any data allowance undecided.</div><div class="card"><b>Kitchen 1: Sunita Kitchen</b> ready 11:15 <span class="tag ok">Ready</span><br>6 meals, 6 boxes</div><div class="card"><b>Kitchen 2: Meena Kitchen</b> ready 11:30 <span class="tag warn">Not ready yet</span><br>4 meals, 4 boxes</div><div class="card emptyhide">Today: 10 drops, 3 offices</div><div class="card" style="display:none" id="x"></div><button class="btn p" onclick="show('r2')">Start pickup at Sunita Kitchen</button><button class="btn" onclick="show('r7')">Unsynced: 2 actions (see status)</button><div class="ac">Serves: AC4.1, AC4.6, AC4.8</div></div><div class="screen" id="r2"><h2>Pickup and box scan</h2><div class="card">Sunita Kitchen: 6 meals</div><div class="card">Boxes scanned out: <b>5 of 6</b><br>Box #B-1042 scanned <span class="tag ok">saved</span></div><div class="card bad">Box count mismatch: scan the missing box or report.</div><div class="note">Assumption: Q18: box deposit or fee policy undecided; no charge is shown to the customer here.</div><button class="btn p" onclick="show('r3')">Mark all picked up</button><button class="btn" onclick="show('r5')">Return boxes from yesterday</button><div class="ac">Serves: AC4.1, AC4.2, AC4.5</div></div><div class="screen" id="r3"><h2>Drop with proof</h2><div class="card"><b>Aarav M., Tower B, 4th floor</b><br>Meal: Jain, no peanut</div><div class="card">Proof: enter customer OTP <b>[ _ _ _ _ ]</b> or take photo</div><button class="btn p" onclick="show('r4')">Mark delivered</button><button class="btn" onclick="show('r6')">Office does not allow me past reception</button><div class="ac">Serves: AC4.2, AC4.3</div></div><div class="screen" id="r4"><h2>Saved, not yet synced (offline)</h2><div class="card warn"><b>Saved on this phone. Not yet synced.</b><br>Delivery 3 of 10 marked 12:02. Will upload when network returns.</div><div class="card">Pending list: 2 actions. Oldest 12 min.</div><button class="btn" onclick="show('r7')">See all pending</button><button class="btn" onclick="show('r1')">Back to manifest</button><div class="ac">Serves: AC4.2, AC4.8, R7</div></div><div class="screen" id="r5"><h2>Box returns</h2><div class="card">Boxes to collect from customers: 4</div><div class="card">Aarav M.: 1 box not returned yet (day 2)</div><div class="note">Assumption: Q18: deposit, fee or liability not decided.</div><button class="btn" onclick="show('r1')">Back</button><div class="ac">Serves: AC4.5</div></div><div class="screen" id="r6"><h2>Reception handover</h2><div class="card">Hand over to: <select><option>Reception desk</option><option>Named contact</option></select><br>Name: ______</div><div class="card">Proof: photo of box at reception or contact signature</div><div class="note">Assumption: Q17: agreed procedure per office is unknown; this is a placeholder flow.</div><button class="btn p" onclick="show('r4')">Save handover</button><div class="ac">Serves: AC4.4</div></div><div class="screen" id="r7"><h2>Sync status</h2><div class="card bad">2 actions not synced for 18 minutes. Ops has been alerted.</div><div class="card">Pickup Sunita Kitchen 11:17: waiting<br>Drop Aarav M. 12:02: waiting</div><button class="btn" onclick="show('r1')">Back</button><div class="ac">Serves: AC4.2, AC4.8</div></div></div></div>
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===id));}
+function toggle(c){document.body.classList.toggle(c)}
+show('r1');
+</script></body></html>

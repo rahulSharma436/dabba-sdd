@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dabba admin web prototype (low fidelity)</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#eee;color:#111}
+#wrap{display:flex;gap:16px;padding:16px;flex-wrap:wrap}
+#nav{width:230px;background:#fff;border:2px solid #111;padding:10px}
+#nav button{display:block;width:100%;text-align:left;margin:3px 0;padding:6px;border:1px solid #111;background:#fff;cursor:pointer;font-size:13px}
+#nav button.on{background:#111;color:#fff}
+#nav h4{margin:10px 0 4px}
+.frame{width:900px;background:#fff;border:3px solid #111;padding:12px;min-height:520px;position:relative}
+.screen{display:none}.screen.on{display:block}
+h2{font-size:18px;margin:0 0 8px}
+.card{border:1px solid #111;padding:8px;margin:6px 0}
+.btn{display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:2px solid #111;background:#fff;font-size:14px;cursor:pointer;text-align:center}
+.btn.p{background:#111;color:#fff}
+.note{background:#fff3b0;border:1px dashed #a80;padding:6px;margin:8px 0;font-size:12px}
+.ac{font-size:11px;color:#555;margin-top:10px;border-top:1px solid #ccc;padding-top:4px}
+.banner{display:none;padding:6px;margin-bottom:8px;font-weight:bold;border:2px solid #111}
+body.offline .banner.off{display:block;background:#ffd9d9}
+body.empty .emptyhide{display:none}
+.tag{display:inline-block;border:1px solid #111;padding:0 5px;font-size:11px;margin-left:4px}
+.bad{background:#ffd9d9}.ok{background:#d9ffd9}.warn{background:#fff3b0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #111;padding:4px;text-align:left}
+</style></head><body>
+<div id="wrap"><div id="nav"><b>Dabba admin web</b><div style="font-size:11px">Low-fidelity prototype for UX testing. Sample data only.</div>
+<h4>Screens</h4><button data-s="a1" onclick="show('a1')">Reconciliation (month end)</button><button data-s="a2" onclick="show('a2')">Ledger</button><button data-s="a3" onclick="show('a3')">Weekly payout run</button><button data-s="a4" onclick="show('a4')">Refunds and credits</button><button data-s="a5" onclick="show('a5')">Configuration</button>
+<h4>State</h4><button onclick="toggle('offline')">Toggle offline / error state</button><button onclick="toggle('empty')">Toggle empty state</button>
+</div><div class="frame"><div class="banner off">Gateway statement unavailable.</div><div class="screen" id="a1"><h2>Reconciliation (month end)</h2><table><tr><th>Item</th><th>Rs</th></tr><tr><td>Advances held</td><td>1,24,000</td></tr><tr><td>Revenue earned</td><td>88,500</td></tr><tr><td>Refunds and credits</td><td>4,200</td></tr><tr><td>Cook payouts</td><td>71,000</td></tr><tr><td>Commission</td><td>13,300</td></tr><tr class="bad"><td>Difference vs gateway statement</td><td>0 (sample)</td></tr></table><button class="btn">Export to spreadsheet</button><div class="note">Assumption: Sample figures only.</div><button class="btn" onclick="show('a2')">Ledger entries</button><div class="ac">Serves: AC6.5, AC6.6, AC6.7</div></div><div class="screen" id="a2"><h2>Ledger</h2><table><tr><th>Time</th><th>Type</th><th>Cause</th><th>Rs</th></tr><tr><td>11 Jan 09:00</td><td>Advance received</td><td>Sub 118</td><td>2,400</td></tr><tr><td>11 Jan 13:00</td><td>Meal earned</td><td>Order 8841</td><td>90</td></tr><tr><td>11 Jan 13:00</td><td>Commission</td><td>Order 8841</td><td>-9</td></tr></table><div class="card">No edit button. Corrections are new entries: <u>Add correcting entry</u></div><button class="btn" onclick="show('a3')">Payout run</button><div class="ac">Serves: AC6.1, AC6.2, AC6.3</div></div><div class="screen" id="a3"><h2>Weekly payout run</h2><table><tr><th>Cook</th><th>Meals</th><th>Price</th><th>Commission</th><th>Recovery</th><th>Pay</th></tr><tr><td>Sunita</td><td>112</td><td>90</td><td>10%?</td><td>180</td><td>Rs ...</td></tr></table><div class="note">Assumption: Q6: commission % and who sets price unknown. 10% is only a placeholder.</div><button class="btn p">Approve run</button><div class="ac">Serves: AC6.4</div></div><div class="screen" id="a4"><h2>Refunds and credits</h2><div class='card'>Customer: Aarav M. Balance Rs 640<br>Pending refund Rs 90 (late meal, incident 21)</div><div class='card'>Wallet vs direct refund: assumption, Q11</div><div class="ac">Serves: AC1.6, AC5.4, AC6.6</div></div><div class="screen" id="a5"><h2>Configuration</h2><div class='card'>Cut-off T3, confirmation T1/T2, alert thresholds, referral reward, commission %: values <b>not set</b> (Q5, Q6, Q15)</div><div class="ac">Serves: AC7.2, AC8.2</div></div></div></div>
+<script>
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#nav button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===id));}
+function toggle(c){document.body.classList.toggle(c)}
+show('a1');
+</script></body></html>
